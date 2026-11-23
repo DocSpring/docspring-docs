@@ -60,14 +60,22 @@ already there.
 
 ### ChatGPT
 
-Adding an MCP server to ChatGPT needs a Business, Enterprise or Edu workspace, and only works on the web. In a Business
-workspace, an admin or owner adds it. ChatGPT Pro can add it with read-only tools.
+For an account in the US, install [DocSpring from ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae6ebad38048191b044ee2674cab7e1),
+on the web or in ChatGPT's apps:
+
+1. Open the link, or open [Plugins](https://chatgpt.com/plugins) in ChatGPT and search for DocSpring.
+2. Click **Install plugin**, then sign in to DocSpring and choose what ChatGPT can do.
+
+In a chat, type `@` and choose DocSpring. Plugins work on every ChatGPT plan. In an Enterprise or Edu workspace, an
+admin may need to allow DocSpring first.
+
+The plugin connects to the US server, so for an account in the EU, add `https://mcp-eu.docspring.com/mcp` as a custom
+MCP server. That needs a Business, Enterprise or Edu workspace, and only works on the web. In a Business workspace, an
+admin or owner adds it. ChatGPT Pro can add it with read-only tools.
 
 1. Open [Plugins](https://chatgpt.com/plugins), click **+**, then **Add custom MCP server**.
-2. Enter `DocSpring` as the name, the MCP server URL as the connection, and choose OAuth for authentication.
+2. Enter `DocSpring` as the name, the EU MCP server URL as the connection, and choose OAuth for authentication.
 3. Confirm, click **Create as a plugin**, and sign in to DocSpring.
-
-In a chat, type `@` and choose DocSpring.
 
 ### Codex
 
@@ -230,7 +238,7 @@ use `https://mcp.docspring.com/mcp`.
 **A tool you expected is missing.** The assistant only has the tools its access allows: **Read only** has no tools
 that change anything. An assistant that calls one of the others is told which access it needs. To change the access,
 disconnect the assistant under **Connected apps** on the **Integrations** page and sign in again. ChatGPT Pro only gets
-the read-only tools whatever you choose.
+the read-only tools of a custom MCP server, whatever you choose.
 
 **New tools don't appear.** Some assistants keep the list of tools they saw when you connected. Reconnect DocSpring, or
 refresh it in the assistant's connector settings.
