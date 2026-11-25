@@ -41,7 +41,7 @@ aws --version       # Should be at least 2.15.54
 ```
 
 For other platforms, see the
-[Convox installation instructions](https://docs.convox.com/introduction/installation)
+[Convox installation instructions](https://docs.convox.com/installation/cli)
 and the
 [AWS CLI installation instructions](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-install.html).
 
