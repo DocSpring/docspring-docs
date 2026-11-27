@@ -11,7 +11,8 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 DocSpring supports four kinds of templates:
 
 - **PDF templates**: Upload an existing PDF and add fields using the template editor.
-- **HTML/CSS templates**: Create a new template from scratch using HTML and CSS.
+- **HTML/CSS templates**: Create a new template from scratch using HTML and CSS, or write its body in
+  [Markdown](/docs/html-templates/markdown/).
 - **[Word templates](/docs/word-templates/overview/)**: Upload a Word document with tags in it.
 - **[Page designs](/docs/page-designer/overview/)**: Build a new PDF in the Page Designer, with no document to start from.
 
@@ -76,7 +77,7 @@ Use a dot to access nested fields, and square brackets for arrays:
 ### HTML Escaping
 
 The template's **Escape HTML in Data** setting decides how values are printed. It's on for new templates. Templates
-created before October 2026, or with API v1, have it off. Change it in the template's settings, or with
+created before October 2026, or with API v1, have it off, except Markdown templates. Change it in the template's settings, or with
 `html_escape_data` when you [update the template](/docs/api/#tag/templates/put/templates/{template_id}).
 
 When it's on, `{{ value }}` prints a value as text: a `<` or `&` in it shows as that character, and can't add HTML to
@@ -365,6 +366,46 @@ are blank, so you can check them with `{% if %}`.
 
 Renaming a field in the editor renames its tags in your code too, and **Undo** takes back both.
 
+## Engines
+
+An HTML template's _HTML Engine_ setting (in **Settings** > **PDF Output**) chooses what turns it into PDFs:
+
+- **Standard**: DocSpring's own PDF renderer. It renders much faster than Chromium, and the template editor shows a Standard
+  template's preview straight after each save.
+- **Chromium**: headless Chrome. It runs JavaScript and supports the CSS that Standard doesn't.
+
+New HTML templates start on the engine chosen on the account's **Template defaults** page, which has one default for
+HTML templates and one for Markdown templates (Standard, unless the account chose Chromium). **Update templates** on
+that page copies each one to the existing templates of its kind. You can switch a template at any time. With the API,
+set `html_engine` (`standard` or `chromium`) when you [create](/docs/api/#tag/templates/post/templates) or
+[update](/docs/api/#tag/templates/put/templates/{template_id}) an HTML template.
+
+Things to know about Standard:
+
+- **No JavaScript.** Scripts in your HTML don't run. Switch to Chromium if the template needs one, such as a charting
+  library.
+- **Images, stylesheets and fonts are downloaded when the PDF is made.** Every image, `<link>` stylesheet, `@import`
+  and font that your HTML or CSS links to by a full URL (`https://...`) is downloaded and put in the PDF. One that
+  can't be downloaded fails the PDF with a message naming its URL, so a PDF never comes out without it. A server
+  error or a failed connection is tried again a few times first. Relative URLs aren't loaded on either engine.
+  - A template can link to up to 100 files, together up to 10 MB, and stylesheets can `@import` others up to 4 deep.
+    Each file has 20 seconds to download.
+  - A stylesheet must be served as `text/css`, and a `url()` in CSS must link to an image or a font.
+  - Fonts must be TrueType or OpenType (`.ttf` or `.otf`): Standard can't read WOFF or WOFF2. A `@font-face` rule
+    that lists several formats works, since Standard uses the TrueType or OpenType file in its `src` list.
+- **The body's CSS also styles the header and footer.** They're part of the same document on Standard, while Chromium
+  prints each one on its own. The header's and footer's own CSS still applies only to them. If a body style shows up
+  in the header, give the header's elements their own styles. Header and footer text without a `font-size` of its own
+  is the body's size on Standard, while Chromium prints it at about 1px, so set one to get the same size on both.
+- **Some CSS isn't supported yet.** Most layouts print the same on both engines. If a template doesn't look right on
+  Standard, switch it to Chromium.
+- **Some languages don't lay out correctly yet:** Hindi mixed with English, Thai, Lao, Khmer and Myanmar text. Use
+  Chromium for these. Right-to-left text works on both, in paragraphs (`dir="rtl"` on the paragraph or a block around
+  it) and in elements inside them (`<span dir="ltr">` around a phone number in Hebrew or Arabic text, `<bdi>`,
+  `<bdo>`).
+- _Scale_ must be 1.
+- Form controls (`<input>`, `<select>`) print as they look on both engines: neither makes fillable PDF fields.
+
 ## Page Settings
 
 Click the "Settings" button in the header to set up the pages of an HTML/CSS template:
@@ -375,8 +416,9 @@ Click the "Settings" button in the header to set up the pages of an HTML/CSS tem
 - _Page Margins_: The top, bottom, left, and right margins (each defaults to `1in`). Set the margins to 0 to remove
   the white border around the page. The left and right margins together must be less than the page's width, and the
   top and bottom margins less than its height.
-- _Print Background_: Renders backgrounds that your CSS sets (unchecked by default). Backgrounds aren't drawn over the
-  page margins.
+- _Print Page Background_: Prints the background your CSS gives the whole page, on `html` or `body` (unchecked by
+  default). It's drawn inside the page margins. Other elements' backgrounds (a table cell, a heading, a box) always
+  print.
 
 Sizes and margins can use `px` (pixels), `in` (inches), `cm` (centimeters), or `mm` (millimeters). Give each one a
 unit, such as `1in` or `20mm`: only `0` can go without one.
@@ -429,10 +471,13 @@ You can use the `pageNumber` and `totalPages` classes to show the current page n
   1 of 2".
 </Aside>
 
-Headers and footers can't load anything from the network. A header or footer with a stylesheet (a `<link>` tag or an
-`@import`), a font from a URL, or a typed signature (which loads a Google Font) fails with "The header or footer
-couldn't be printed". Put their CSS in a `<style>` tag, use a font that's installed or embedded as a `data:` URL, and
-keep signatures in the body.
+The `title` and `date` classes show the document's title and the date it was printed. On the Standard engine, a
+`<style>` tag in a header or footer applies only to that header or footer, as it does on Chromium.
+
+On the Chromium engine, headers and footers can't load anything from the network. A header or footer with a
+stylesheet (a `<link>` tag or an `@import`), a font from a URL, or a typed signature (which loads a Google Font) fails
+with "The header or footer couldn't be printed". Put their CSS in a `<style>` tag, use a font that's installed or
+embedded as a `data:` URL, and keep signatures in the body. On the Standard engine they can link to all of these.
 
 ## Limits
 
@@ -441,7 +486,8 @@ keep signatures in the body.
 - **Template HTML:** up to 50 MB for the body HTML, and 5 MB each for the header HTML, the footer HTML and the SCSS.
   The other limits are in [Size limits](/docs/api-guide/size-limits/).
 - **Rendered HTML:** up to 128 MB in total for the body, header and footer HTML once your data is filled in, including
-  any images embedded in it as base64.
+  any images embedded in it as base64. On the Standard engine the document can be up to 10 MB with its images,
+  stylesheets and fonts in it.
 - **Header and footer images:** up to 25 MB each. They are embedded into the header or footer HTML.
 - **[Image field](/docs/reference/field-data-types/#image) values given as a URL:** up to 100 MB each.
 - **Liquid and SCSS:** 5 seconds in total to fill in a document's Liquid and compile its SCSS, and 128 MB of memory for
@@ -454,7 +500,8 @@ time is retried a few times before it fails.
 
 ## Previewing with Data
 
-In the template editor, the **Preview** tab shows the PDF filled in with sample data, made again after each save.
+In the template editor, the **Preview** tab shows the PDF filled in with sample data, made again after each save. On
+the Standard engine your browser makes it, so it shows straight away.
 The **Preview** button in the toolbar shows it beside your code instead. Drag the divider between them to change
 the preview's width; your browser remembers both.
 

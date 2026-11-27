@@ -44,6 +44,11 @@ New versions of the DocSpring TypeScript API client. To install it, see
 - New: `SubmissionFiles` has `signing_manifest`, the audit data behind a signed submission's audit trail, as JSON.
 - Changed: without `expires_in`, a submission follows its template's expiry, or your account's data retention settings
   when the template doesn't override them, and a combined PDF follows your account's settings.
+- New: `Template` has `markdown`, whether an HTML template's body is written in Markdown (GitHub Flavored Markdown,
+  which can also hold HTML), which create_template and update_template take too.
+- New: `Template` has `html_engine`, what renders an HTML template's PDFs: `standard` (DocSpring's own renderer, much
+  faster) or `chromium` (headless Chrome, which runs JavaScript), which create_template and update_template take too.
+  Other values are refused.
 - New: `Template` has `form_sections_in_order`, whether a web form with sections makes people fill them out in order, which create_template and update_template take too.
 - New: `Template` has `continue_before_optional_fields`, whether visual forms and signature requests show Continue
   next to Next as soon as the required fields are filled in (on by default), which create_template and update_template take too.

@@ -57,6 +57,19 @@ The response is the new template (shortened here):
 
 Keep the `id`: you'll use it to generate PDFs.
 
+To write the body in [Markdown](/docs/html-templates/markdown/) instead, add
+`"markdown": true`. Without `scss`, a Markdown template gets DocSpring's stylesheet for
+Markdown documents:
+
+```json
+{
+  "template_type": "html",
+  "name": "Invoice",
+  "markdown": true,
+  "html": "# Invoice {{ invoice_number }}\n\nBill to: {{ customer_name }}\n\n| Item | Amount |\n| --- | --- |\n{% for item in line_items %}\n| {{ item.description }} | {{ item.amount }} |\n{% endfor %}\n"
+}
+```
+
 <Aside type="caution">
   Without `template_type`, the API rejects the request. A PDF template
   (`"template_type": "pdf"`) needs a PDF, which you upload with [Upload a

@@ -6,7 +6,8 @@ sidebar:
 ---
 
 `sections` are the page design's content, top to bottom. They flow from page to page: a new page starts wherever one
-fills, or at a `page_break`.
+fills, or at a `page_break`. A section that [keeps together](#keeping-a-section-on-one-page) moves to the next page
+whole when it doesn't fit at the bottom of a page.
 
 Every section has:
 
@@ -22,11 +23,12 @@ Every section has:
 Elements placed where you put them, with `x`, `y`, `width` and `height` from the top left corner of the section's
 content. Use it for letterheads, certificates and anything laid out like a form.
 
-| Property   | Required | Description                                                                                                                                |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `height`   | Yes      | The section's least height. It grows when a text box or table in it grows                                                                  |
-| `elements` | Yes      | The [elements](/docs/page-designer/layout-format/elements/)                                                                                |
-| `style`    | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/). Its `padding` is inside the section, so positions start inside it |
+| Property       | Required | Description                                                                                                                                |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `height`       | Yes      | The section's least height. It grows when a text box or table in it grows                                                                  |
+| `elements`     | Yes      | The [elements](/docs/page-designer/layout-format/elements/)                                                                                |
+| `style`        | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/). Its `padding` is inside the section, so positions start inside it |
+| `keepTogether` | No       | Moves the section to the next page whole rather than break it ([on when left out](#keeping-a-section-on-one-page))                         |
 
 ```json
 {
@@ -76,13 +78,14 @@ content. Use it for letterheads, certificates and anything laid out like a form.
 Elements one after another, down the page (`vertical`) or across it (`horizontal`). Use a vertical stack for
 content that flows, such as paragraphs and tables.
 
-| Property    | Required | Description                                                                                                                                 |
-| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `direction` | Yes      | `vertical` or `horizontal`                                                                                                                  |
-| `elements`  | Yes      | The [elements](/docs/page-designer/layout-format/elements/), in order                                                                       |
-| `gap`       | No       | Points between elements                                                                                                                     |
-| `align`     | No       | `start`, `center`, `end` or `stretch`: where elements narrower than the stack go. Vertical stacks stretch by default, horizontal ones start |
-| `style`     | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/)                                                                     |
+| Property       | Required | Description                                                                                                                                 |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `direction`    | Yes      | `vertical` or `horizontal`                                                                                                                  |
+| `elements`     | Yes      | The [elements](/docs/page-designer/layout-format/elements/), in order                                                                       |
+| `gap`          | No       | Points between elements                                                                                                                     |
+| `align`        | No       | `start`, `center`, `end` or `stretch`: where elements narrower than the stack go. Vertical stacks stretch by default, horizontal ones start |
+| `style`        | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/)                                                                     |
+| `keepTogether` | No       | Moves the section to the next page whole rather than break it ([off when left out](#keeping-a-section-on-one-page))                         |
 
 Elements in a stack have an optional `width` and `height`. A `null` or missing `height` is the height of the content.
 A `null` or missing `width` is the full width in a vertical stack, and in a horizontal stack an equal share of the
@@ -142,13 +145,15 @@ places it. Elements in a horizontal stack go side by side, so `x` and `align` do
 
 ## Columns
 
-Up to 12 columns side by side, each a vertical stack of its own.
+Up to 12 columns side by side, each a vertical stack of its own. A column that runs past the end of the page carries
+on at the top of the next one, in its place beside the others.
 
-| Property  | Required | Description                                                                                                             |
-| --------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `columns` | Yes      | 1 to 12 of `{ "id", "width", "elements" }`. Each column's `width` is its share of the section's width (1 when left out) |
-| `gap`     | No       | Points between columns                                                                                                  |
-| `style`   | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/)                                                 |
+| Property       | Required | Description                                                                                                             |
+| -------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `columns`      | Yes      | 1 to 12 of `{ "id", "width", "elements" }`. Each column's `width` is its share of the section's width (1 when left out) |
+| `gap`          | No       | Points between columns                                                                                                  |
+| `style`        | No       | A [box style](/docs/page-designer/layout-format/box-style-and-strokes/)                                                 |
+| `keepTogether` | No       | Moves the section to the next page whole rather than break it ([off when left out](#keeping-a-section-on-one-page))     |
 
 Elements in a column follow the vertical stack's rules, and start at the column's left edge unless their `x` or
 `align` moves them.
@@ -222,12 +227,13 @@ Elements in a column follow the vertical stack's rules, and start at the column'
 
 An `item` section, repeated for each entry of an array in your data. Inside it, the entry's name reaches its values.
 
-| Property | Required | Description                                                                                                             |
-| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `source` | Yes      | The path to the array, such as `orders` or `customer.orders`                                                            |
-| `as`     | Yes      | The name each entry gets, such as `order`: lower case letters, digits and `_`                                           |
-| `item`   | Yes      | A `free` or `stack` section, repeated for each entry. It can't have its own `condition`: put it on the `repeat` section |
-| `gap`    | No       | Points between the entries                                                                                              |
+| Property       | Required | Description                                                                                                                                      |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`       | Yes      | The path to the array, such as `orders` or `customer.orders`                                                                                     |
+| `as`           | Yes      | The name each entry gets, such as `order`: lower case letters, digits and `_`                                                                    |
+| `item`         | Yes      | A `free` or `stack` section, repeated for each entry. It can't have its own `condition`: put it on the `repeat` section                          |
+| `gap`          | No       | Points between the entries                                                                                                                       |
+| `keepTogether` | No       | Moves each entry to the next page whole rather than break it ([on when left out](#keeping-a-section-on-one-page)). The `item` can't have its own |
 
 For a list inside each entry, put a [table](/docs/page-designer/layout-format/table/) in the `item` over the entry's
 list. This repeats a heading and a table of items for each order:
@@ -297,6 +303,47 @@ list. This repeats a heading and a table of items for each order:
       }
     ]
   }
+}
+```
+
+## Keeping a section on one page
+
+`keepTogether` moves a section to the next page whole when it doesn't fit at the bottom of a page, rather than break
+it across the two pages. On a repeating section, it's for each entry: an entry that doesn't fit starts the next page.
+
+It's on when left out for free sections, which are laid out like a form (an acceptance box, a letterhead), and for
+the entries of repeating sections, such as a heading and its table. It's off for stacks and columns, which hold text
+and tables that flow from page to page: set it to `true` for a short one that belongs together. A section taller than
+a page breaks anyway. Each row of a table stays on one page unless its
+[`rows.keepTogether`](/docs/page-designer/layout-format/table/) is `false`.
+
+```json
+{
+  "id": "signatures",
+  "type": "stack",
+  "direction": "vertical",
+  "keepTogether": true,
+  "elements": [
+    {
+      "id": "signature_heading",
+      "type": "text",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Signed for the company" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "signature_line",
+      "type": "line",
+      "direction": "horizontal",
+      "stroke": { "width": 1, "color": "#000000" }
+    }
+  ]
 }
 ```
 

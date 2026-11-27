@@ -35,6 +35,32 @@ for a value the template prints with `raw`: send it in `data`.
 
 ---
 
+### `markdown`
+
+```liquid
+{{ notes | markdown }}
+```
+
+Converts a value's [GitHub Flavored Markdown](https://github.github.com/gfm/) to HTML, in any HTML template, whether
+its body is [Markdown](/docs/html-templates/markdown/) or HTML. A value that's one paragraph converts without a `<p>`
+around it, so it can go inside a sentence.
+
+In a template that [escapes HTML in data](/docs/html-templates/overview/#html-escaping), HTML in the value prints as
+text and a link to a script loses its address, so the value can only add what Markdown makes. It doesn't need `raw`.
+
+**Examples:**
+
+```liquid
+{{ "Paid **in full**" | markdown }}
+=> "Paid <strong>in full</strong>"
+
+{{ notes | markdown }}
+(notes is "- Apples" and "- Pears" on two lines)
+=> "<ul>\n<li>Apples</li>\n<li>Pears</li>\n</ul>\n"
+```
+
+---
+
 ### `pluralize`
 
 ```liquid

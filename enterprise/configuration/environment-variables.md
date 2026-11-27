@@ -659,7 +659,7 @@ How long, in seconds, an HTML template can take to render to a PDF: from 30 to 1
 
 ### DOCSPRING_HTML_TO_PDF_RENDERER
 
-How HTML templates are rendered to PDFs. `inline` uses the Chromium in the Docker image. `lambda` sends them to DocSpring's HTML-to-PDF AWS Lambda function, which needs that function and its queues in your AWS account and `DOCSPRING_SQS_HTML_TO_PDF_QUEUE_URL`: contact us to set it up.
+How HTML templates on the Chromium engine are rendered to PDFs. `inline` renders them with the Docker image's Chromium. `lambda` sends them to DocSpring's HTML-to-PDF AWS Lambda functions, which need those functions and their queues in your AWS account and `DOCSPRING_SQS_HTML_TO_PDF_QUEUE_URL`: contact us to set it up. HTML templates on the Standard engine and page designs are always rendered in the Docker image, by its document worker.
 
 - Type: text
 - Default: `inline`
