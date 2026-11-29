@@ -326,6 +326,15 @@ We also support an `in_time_zone` filter that allows you to convert dates and ti
 
 [Here is a list of timezones that you can use with the `in_time_zone` filter.](/docs/html-templates/liquid-timezones/)
 
+A language after the format writes the month and day names in it:
+
+```html
+<h2>{{ date | date: "%-d de %B de %Y", "pt" }}</h2>
+```
+
+See [`date` in other languages](/docs/html-templates/liquid-filters/#date-in-other-languages) for the languages and
+formats.
+
 ### Metadata
 
 You can use the `metadata` tag to access metadata from your submission:
@@ -358,6 +367,8 @@ you send `sync_fields: false` to manage the fields yourself.
 - `{{ customer.name }}` adds a `customer` object with a `name` field.
 - `{% for item in line_items %}` adds a `line_items` list, and `{{ item.price }}` inside the loop adds a `price` field
   to each item.
+- `{{ monday[forloop.index0] }}` inside a loop adds a `monday` list: a list read at the loop's position, for data
+  that sends a list for each column ([Lists and Tables](/docs/guides/lists-and-tables/)).
 
 Each new field's type comes from how the tags use it: a value formatted with the `date` filter becomes a date field,
 and one used with `currency` or `times` a number field. Other values are text fields. New fields are required. Click a

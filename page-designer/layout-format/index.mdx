@@ -197,6 +197,31 @@ print values from your data. Sections and elements can have a [condition](/docs/
 [Fonts](/docs/page-designer/layout-format/fonts/) and [box styles](/docs/page-designer/layout-format/box-style-and-strokes/)
 style them.
 
+## Which part to use
+
+| To print                                                                    | Use                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A value from your data in text                                              | A `field` node in [rich text](/docs/page-designer/layout-format/rich-text/), with [filters](/docs/page-designer/layout-format/fields-and-expressions/) such as `currency` or `date`                                                    |
+| A date in another language                                                  | The `date` filter with a language: `issued_on \| date: "%-d de %B de %Y", "pt"` ([`date` in other languages](/docs/html-templates/liquid-filters/#date-in-other-languages))                                                            |
+| A row for each entry of a list                                              | A [table](/docs/page-designer/layout-format/table/) with `source` and `as`                                                                                                                                                             |
+| Rows in order, only some rows, or rows in groups                            | A table's [`sort`](/docs/page-designer/layout-format/table/#sorting), `rows.condition` and [`groups`](/docs/page-designer/layout-format/table/#groups)                                                                                 |
+| A cell across columns, or headings over columns                             | A column's [`span`](/docs/page-designer/layout-format/table/#cells-across-columns), the table's [`headerGroups`](/docs/page-designer/layout-format/table/#header-groups)                                                               |
+| A total under a table                                                       | A column's [`footer`](/docs/page-designer/layout-format/table/#footer-row): `line_items \| sum: "amount" \| currency`                                                                                                                  |
+| Several elements for each entry of a list                                   | A [`repeat` section](/docs/page-designer/layout-format/sections/#repeat)                                                                                                                                                               |
+| Text for each entry of a list, in a text box or table cell (a day's events) | A [`repeat` block](/docs/page-designer/layout-format/rich-text/#repeat) in the rich text, with an optional `sort`                                                                                                                      |
+| Text only for some data, or other text otherwise                            | A [`show_if` block](/docs/page-designer/layout-format/rich-text/#show-if), with an optional `otherwise` block                                                                                                                          |
+| A section or element only for some data                                     | Its [`condition`](/docs/page-designer/layout-format/conditions/)                                                                                                                                                                       |
+| A color that changes with the data                                          | [`rules`](/docs/page-designer/layout-format/rich-text/#colors-from-the-data) on a `textColor` or `highlight` mark, or a table's `rows.backgroundRules`                                                                                 |
+| A checkbox, image, QR code or barcode in a line of text                     | A `checkbox`, `image`, `qr_code` or `barcode` node in the rich text ([Pictures in text](/docs/page-designer/layout-format/rich-text/#pictures-in-text))                                                                                |
+| A checkbox, image, QR code or barcode with its own place on the page        | The [checkbox](/docs/page-designer/layout-format/checkbox/), [image](/docs/page-designer/layout-format/image/), [QR code](/docs/page-designer/layout-format/qr-code/) or [barcode](/docs/page-designer/layout-format/barcode/) element |
+| The same thing on every page                                                | The [header and footer](/docs/page-designer/layout-format/header-and-footer/), or the page's `watermark`                                                                                                                               |
+| A field that whoever opens the PDF can change                               | A [form field](/docs/page-designer/layout-format/form-field/)                                                                                                                                                                          |
+| Something no other element can do                                           | An [HTML box](/docs/page-designer/layout-format/html/)                                                                                                                                                                                 |
+
+Conditions take filters everywhere they go (`line_items | sum: "amount" > 1000`). The
+[Lists and Tables](/docs/guides/lists-and-tables/) guide shows a calendar with a list of events in each day's cell,
+sorted, at the top of its cell, with a holiday's name only on the days that have one.
+
 ## Units and positions
 
 Lengths are in points: 72 points make an inch. Colors are `#rrggbb`. In a free section or a header or footer, each

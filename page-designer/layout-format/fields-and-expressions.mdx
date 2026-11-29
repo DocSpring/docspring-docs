@@ -1,6 +1,6 @@
 ---
 title: Fields and Expressions
-description: How a page design reads values from your data with Liquid expressions, and the fields DocSpring adds for them
+description: How a page design reads values from your data with Liquid expressions and filters, including lists, lists read at a position and dates in other languages, and the fields DocSpring adds for them
 sidebar:
   order: 8
 ---
@@ -23,30 +23,45 @@ A field node's `expression` is a Liquid expression without the braces: a path in
 
 Fields go in [rich text](/docs/page-designer/layout-format/rich-text/) and in the `value` of a
 [QR code](/docs/page-designer/layout-format/qr-code/) or [barcode](/docs/page-designer/layout-format/barcode/).
-[Images](/docs/page-designer/layout-format/image/), [tables](/docs/page-designer/layout-format/table/) and [repeating sections](/docs/page-designer/layout-format/sections/#repeat)
-name a field by its path, without filters.
+[Images](/docs/page-designer/layout-format/image/), [tables](/docs/page-designer/layout-format/table/),
+[repeating sections](/docs/page-designer/layout-format/sections/#repeat) and
+[repeat blocks](/docs/page-designer/layout-format/rich-text/#repeat) name a field by its path, without filters.
 
 ## Lists
 
-A table or repeating section goes through a list in your data (`source`) and gives each entry a name (`as`). Inside it,
+A table, repeating section or repeat block goes through a list in your data (`source`) and gives each entry a name
+(`as`). Inside it,
 that name reaches the entry's values: in a table over `line_items` `as` `line_item`, a cell reads
 `line_item.description`. The editor names a new loop's entries with the singular of its list.
 These names can't be used: `true`, `false`, `nil`, `null`, `empty`, `blank`, `forloop`, `tablerowloop`, `and`, `or`
 and `contains`.
 
+When your data has a list for each column instead of an object for each row, loop over one list and read the others
+at the loop's position: in a table over `sunday` `as` `day`, a cell reads `monday[forloop.index0]`. Inside a cell, a
+[repeat block](/docs/page-designer/layout-format/rich-text/#repeat) goes through a list in the row's entry. The
+[Lists and Tables](/docs/guides/lists-and-tables/) guide shows each shape.
+
 ## The fields DocSpring adds
 
-When you save a layout, DocSpring adds a field for each new value it reads, with a type that fits how it's used:
+When you save a layout, DocSpring adds a field for each new value it reads, with a type that fits how it's used. It
+reads every place a layout uses your data: field nodes in text boxes, table headings, header groups, cells and
+footers; conditions (on sections and elements, in Show if blocks, color rules, table row filters and cell spans,
+checkboxes and form fields, and the watermark); sort rules and group headings; charts; form fields; HTML boxes; the
+watermark's text; and images, checkboxes and codes, as elements or as pictures in text.
 
-- A value whose first filter is `date` or `in_time_zone` is a date.
+- A value whose first filter is `date` or `in_time_zone` is a date, also with a language, such as
+  `issued_on | date: "%-d de %B", "pt"` ([`date` in other languages](/docs/html-templates/liquid-filters/#date-in-other-languages)).
 - A value formatted as a number (`currency`, `delimited`, `round`, `plus` and the other number filters), or compared
   with `>`, `<`, `>=`, `<=` or a number, is a number.
 - A value used on its own as a condition, or compared with `true` or `false`, is a true/false value.
-- An image's field is an image.
-- A table's or repeating section's `source` is a list, with a field for each value read from its entries:
-  `line_items/~/description`.
+- An image's field is an image, in an image box or in a line of text.
+- A table's, repeating section's or repeat block's `source` is a list, with a field for each value read from its
+  entries: `line_items/~/description`.
+- A list read at a position, such as `monday[forloop.index0]` or `notes[0]`, is a list: `monday/~`.
 - Anything else is text.
 
-Fields it already has are kept as they are, including fields the layout no longer reads. You can change a field's type
+New fields are required. Mark a value as not required when some submissions leave it out, such as a holiday's name
+that only a Show if block prints, and it prints blank or the field's default. Fields it already has are kept as they
+are, including fields the layout no longer reads. You can change a field's type
 afterwards. If you delete a field while the layout still reads its value, saving the layout doesn't add it back, and a
 submission without that value fails with an `undefined variable` message.

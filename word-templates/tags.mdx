@@ -32,9 +32,11 @@ Filters format a value before it's inserted:
 {{ invoice_date | date: "%B %-d, %Y" }}
 {{ total | currency }}
 {{ "now" | in_time_zone: "America/New_York" | date: "%Y-%m-%d" }}
+{{ invoice_date | date: "%-d de %B de %Y", "pt" }}
 ```
 
-Word templates have the same filters as HTML templates.
+Word templates have the same filters as HTML templates. A language after `date`'s format writes the month and day
+names in it ([`date` in other languages](/docs/html-templates/liquid-filters/#date-in-other-languages)).
 
 <LinkCard
   title="Liquid Filters"
@@ -77,6 +79,10 @@ variables), `assign` and `comment`. What a block covers depends on where its tag
 
 The same rules apply inside a table cell: a block whose tags are both in one cell repeats or hides only what's in that
 cell, and leaves the row as it is.
+
+When your data sends a list for each column rather than an object for each row, loop over one list and read the
+others at the row's position: `{{ monday[forloop.index0] }}`. A loop inside a cell prints a list in the row's entry,
+such as each day's events ([Lists and Tables](/docs/guides/lists-and-tables/)).
 
 A block can't start in one place and end in another kind of place, for example start in a table cell and end in a
 paragraph after the table. The editor lists tags that can't be placed, with where they are.

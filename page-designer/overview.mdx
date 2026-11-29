@@ -75,6 +75,11 @@ Double-click a text box to edit it. Select words and format them with the toolba
 underline, strikethrough, text and highlight colors, links, alignment and lists. Each word can have its own
 formatting. The **Field** menu inserts a field at the cursor. Fields show as `{{ customer.name }}`.
 
+**Repeat for each** in the **Logic** menu prints the selected paragraphs once for each entry of a list, such as each
+day's events in a calendar's cells. Choose the list and the name each entry gets, as in a repeating section, and
+optionally the values to sort the entries by. The text shows the loop above the paragraphs it repeats, and fields
+inside it read the entry, such as `event.time` ([Lists and Tables](/docs/guides/lists-and-tables/)).
+
 You can also type a field. Type `{{` to see suggestions: use the arrow keys and <kbd>Enter</kbd> to pick one, or
 press <kbd>Esc</kbd> to hide them. A tag you type yourself, such as `{{ invoice.total | currency }}`, becomes a field
 when you type its closing `}}`. A new name becomes a new field when the design saves.

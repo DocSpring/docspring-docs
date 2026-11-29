@@ -1,6 +1,6 @@
 ---
 title: Table
-description: Tables in a page design, with a row for each entry of a list in your data
+description: "Tables in a page design: a row for each entry of a list in your data, sorted, filtered and grouped, with cells across columns, header groups, row colors from the data, a list in each cell and a totals row"
 sidebar:
   order: 11
 ---
@@ -8,39 +8,281 @@ sidebar:
 A table has a header row, and a row for each entry of a list in your data. It continues onto the next page when it
 doesn't fit. Tables can't go in a header or footer.
 
-| Property      | Required | Description                                                                                                                      |
-| ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `source`      | Yes      | The path to the list, such as `line_items`, or `order.items` inside a repeating section over `order`                             |
-| `as`          | Yes      | The name each entry gets in the cells, such as `item` ([Lists](/docs/page-designer/layout-format/fields-and-expressions/#lists)) |
-| `columns`     | Yes      | 1 to 30 columns                                                                                                                  |
-| `header`      | No       | `{ "font", "background", "repeat" }`: the header row's style                                                                     |
-| `rows`        | No       | `{ "font", "background", "alternateBackground", "keepTogether", "condition" }`: the rows' style, and which entries get one       |
-| `sort`        | No       | Up to 3 `{ "by", "order" }` rules for the rows' order ([Sorting](#sorting)). In the list's order when left out                   |
-| `groups`      | No       | `{ "by", "header", "background", "font" }`: rows with the same value go together under a heading row ([Groups](#groups))         |
-| `footer`      | No       | `{ "font", "background" }`: the style of the last row, when a column has a `footer` ([Footer row](#footer-row))                  |
-| `border`      | No       | A [stroke](/docs/page-designer/layout-format/box-style-and-strokes/#strokes) around and between the cells                        |
-| `cellPadding` | No       | `{ "top", "right", "bottom", "left" }`. 2 points above and below and 4 at the sides when left out                                |
+| Property       | Required | Description                                                                                                                                   |
+| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`       | Yes      | The path to the list, such as `line_items`, or `order.items` inside a repeating section over `order`                                          |
+| `as`           | Yes      | The name each entry gets in the cells, such as `item` ([Lists](/docs/page-designer/layout-format/fields-and-expressions/#lists))              |
+| `columns`      | Yes      | 1 to 30 columns                                                                                                                               |
+| `header`       | No       | `{ "font", "background", "repeat" }`: the header row's style                                                                                  |
+| `headerGroups` | No       | Headings above the header row, each across a run of columns ([Header groups](#header-groups))                                                 |
+| `rows`         | No       | `{ "font", "background", "alternateBackground", "backgroundRules", "keepTogether", "condition" }`: the rows' style, and which entries get one |
+| `sort`         | No       | Up to 3 `{ "by", "order" }` rules for the rows' order ([Sorting](#sorting)). In the list's order when left out                                |
+| `groups`       | No       | `{ "by", "header", "background", "font" }`: rows with the same value go together under a heading row ([Groups](#groups))                      |
+| `footer`       | No       | `{ "font", "background" }`: the style of the last row, when a column has a `footer` ([Footer row](#footer-row))                               |
+| `border`       | No       | A [stroke](/docs/page-designer/layout-format/box-style-and-strokes/#strokes) around and between the cells                                     |
+| `cellPadding`  | No       | `{ "top", "right", "bottom", "left" }`. 2 points above and below and 4 at the sides when left out                                             |
 
 A table grows with its rows, whatever its `height`: in a free section, its `height` is the least height of its box.
 Put a table in a stack, so the elements after it move down as it grows.
 
 ## Columns
 
-| Property | Required | Description                                                                        |
-| -------- | -------- | ---------------------------------------------------------------------------------- |
-| `id`     | Yes      | Unique in the layout                                                               |
-| `header` | Yes      | The column's heading, as [rich text](/docs/page-designer/layout-format/rich-text/) |
-| `cell`   | Yes      | Each row's cell, as rich text that reads the entry: `item.description`             |
-| `width`  | No       | The column's share of the table's width. 1 when left out                           |
-| `align`  | No       | `left`, `center` or `right`, for the heading and the cells                         |
-| `footer` | No       | The column's cell in the last row, as rich text that reads the data                |
+| Property        | Required | Description                                                                                                                                   |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | Yes      | Unique in the layout                                                                                                                          |
+| `header`        | Yes      | The column's heading, as [rich text](/docs/page-designer/layout-format/rich-text/)                                                            |
+| `cell`          | Yes      | Each row's cell, as rich text that reads the entry: `item.description`                                                                        |
+| `width`         | No       | The column's share of the table's width. 1 when left out                                                                                      |
+| `align`         | No       | `left`, `center` or `right`, for the heading and the cells                                                                                    |
+| `verticalAlign` | No       | `top`, `middle` or `bottom`: where the heading, the cells and the footer sit in a row that's taller than they are. `middle` when left out     |
+| `footer`        | No       | The column's cell in the last row, as rich text that reads the data                                                                           |
+| `span`          | No       | `{ "columns", "condition" }`: the cell covers the next columns too, in every row or only some ([Cells across columns](#cells-across-columns)) |
 
 Shares are relative: columns with widths 3, 1 and 1 take three fifths, one fifth and one fifth of the table.
+
+In a calendar, give the day columns `"verticalAlign": "top"`, so each day's events start at the top of its cell however
+many the other days have.
+
+A cell can print a list in the row's entry, such as each day's events, with a
+[repeat block](/docs/page-designer/layout-format/rich-text/#repeat). When your data sends a list for each column
+rather than an object for each row, set `source` to one of them and read the others at the row's position:
+`monday[forloop.index0]` ([Lists and Tables](/docs/guides/lists-and-tables/)).
+
+## Cells across columns
+
+A column's `span` makes its cell take the place of the next columns' cells: `columns` is how many columns it covers,
+its own included (2 or more, up to the table's last column). With a `condition` on the entry, it covers them only in
+the rows where the condition is true, and the other rows have every cell. The header row and the footer row keep a
+cell for each column. A column inside another's span can't have a span of its own.
+
+Line items, where an entry without a price is a note that runs across the whole row:
+
+```json
+{
+  "id": "line_items",
+  "type": "table",
+  "source": "line_items",
+  "as": "item",
+  "columns": [
+    {
+      "id": "description",
+      "width": 3,
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Item" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "item.description" } }
+            ]
+          }
+        ]
+      },
+      "span": { "columns": 3, "condition": "item.price == blank" }
+    },
+    {
+      "id": "quantity",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Qty" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "item.quantity" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "price",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Price" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "field",
+                "attrs": { "expression": "item.price | currency" }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Cells span columns only, never rows: each row is one entry of the list. In the Page Designer, set **Cell across** in
+the column's settings.
+
+## Header groups
+
+`headerGroups` puts a row of headings above the header row, left to right, each across `columns` columns, such as
+"Q1" over January to March. A group's `content` is rich text that reads the data, as the header row does, and `align`
+is `left`, `center` (when left out) or `right`. The row has the header's background and font and repeats with it on
+each page. Columns after the last group get an empty heading, and the groups can't cover more columns than the table
+has.
+
+Sales for each month, under a "Q1" heading over January to March:
+
+```json
+{
+  "id": "sales",
+  "type": "table",
+  "source": "products",
+  "as": "product",
+  "headerGroups": [
+    {
+      "columns": 1,
+      "content": { "type": "doc", "content": [{ "type": "paragraph" }] }
+    },
+    {
+      "columns": 3,
+      "content": {
+        "type": "doc",
+        "content": [
+          { "type": "paragraph", "content": [{ "type": "text", "text": "Q1" }] }
+        ]
+      }
+    }
+  ],
+  "columns": [
+    {
+      "id": "product",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Product" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "product.name" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "january",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Jan" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "product.january" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "february",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Feb" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "product.february" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "march",
+      "header": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [{ "type": "text", "text": "Mar" }]
+          }
+        ]
+      },
+      "cell": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "field", "attrs": { "expression": "product.march" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+In the Page Designer, they're under **Heading groups** in the table's settings. Removing a column takes it out of its
+group, and of a span over it.
 
 ## Header and rows
 
 - `header.repeat` (on when left out) repeats the header row at the top of each page the table continues onto.
 - `rows.alternateBackground` gives every second row its own background, starting with the second row.
+- `rows.backgroundRules`, up to 10 `{ "condition", "color" }`, gives a row the color of the first rule whose condition
+  on its entry is true, over the other backgrounds: `[{ "condition": "item.overdue", "color": "#fde2e2" }]`. In the
+  Page Designer, it's **Background when** in the table's Rows settings.
 - `rows.keepTogether` (on when left out) keeps each row on one page.
 - `rows.condition` gives only the entries it's true for a row, such as `item.quantity > 0`
   ([Conditions](/docs/page-designer/layout-format/conditions/)).
@@ -58,6 +300,8 @@ so on; rows where every value is the same keep the list's order.
 - `desc` reverses the whole order, so text comes before numbers. Blank values go last, in either order.
 - Dates are text, so they sort in date order only when they're written year first. Sort by
   `item.date | date: "%Y-%m-%d"` for dates written another way.
+- `forloop` counts the entries in the list's order, before sorting, so `monday[forloop.index0]` still reads the
+  row's own entry in another list.
 
 ## Groups
 

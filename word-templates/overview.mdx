@@ -120,6 +120,8 @@ so do tags the editor doesn't show, in footnotes or text boxes.
 - `{{ customer.name }}` adds a `customer` object with a `name` field.
 - `{% for item in line_items %}` adds a `line_items` list, and `{{ item.price }}` inside the loop adds a `price` field
   to each item.
+- `{{ monday[forloop.index0] }}` inside a loop adds a `monday` list: a list read at the loop's position, for data
+  that sends a list for each column ([Lists and Tables](/docs/guides/lists-and-tables/)).
 - `{% image logo %}` adds an image field, and `{% signature signer_signature %}` a signature field.
 - `{% form_field tenant_name %}` adds a field that a [signer](/docs/forms/signature-requests/) fills in. See
   [Form fields](/docs/word-templates/tags/#form-fields).

@@ -1,0 +1,166 @@
+---
+title: Lists and Tables
+description: A table row or a block of text for each entry of a list in your data, in HTML, Word and Page Designer templates, with lists inside lists, sorting, top-aligned cells and text for some entries only
+---
+
+import LinkCard from "@components/LinkCard.astro";
+
+A template repeats a table row, or a block of text, for each entry of a list in your data. How you send the list
+decides how the template reads it. This page shows the three shapes data comes in, using a month calendar with a row
+for each week, and the fields DocSpring adds for each.
+
+## A list of rows
+
+Send a list with an object for each row, and loop over it. This is the simplest shape, and the one to choose when you
+control the data:
+
+```json
+{
+  "weeks": [
+    { "sunday": "1", "monday": "2", "tuesday": "3" },
+    { "sunday": "8", "monday": "9", "tuesday": "10" }
+  ]
+}
+```
+
+- **HTML template:**
+
+  ```liquid
+  <table>
+    {% for week in weeks %}
+      <tr>
+        <td>{{ week.sunday }}</td>
+        <td>{{ week.monday }}</td>
+        <td>{{ week.tuesday }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  ```
+
+- **Word template:** a table row with `{% for week in weeks %}{{ week.sunday }}` in its first cell,
+  `{{ week.monday }}` in the next, and `{{ week.tuesday }}{% endfor %}` in its last cell
+  ([Conditions and loops](/docs/word-templates/tags/#conditions-and-loops)).
+- **Page design:** a [table](/docs/page-designer/layout-format/table/) with `source` `weeks` and `as` `week`, and a
+  column whose cell reads `week.sunday`, and so on.
+
+DocSpring adds a `weeks` list with a field for each value its entries have: `weeks/~/sunday`, `weeks/~/monday` and
+`weeks/~/tuesday`.
+
+## Lists side by side
+
+Some tools send a list for each column instead, with the entries of a row at the same position in each list:
+
+```json
+{
+  "sunday": ["1", "8", "15"],
+  "monday": ["2", "9", "16"],
+  "tuesday": ["3", "10", "17"]
+}
+```
+
+Loop over one of the lists, and read the others at the loop's position, `forloop.index0` (0 for the first entry, 1
+for the second, and so on):
+
+```liquid
+{% for day in sunday %}
+  <tr>
+    <td>{{ day }}</td>
+    <td>{{ monday[forloop.index0] }}</td>
+    <td>{{ tuesday[forloop.index0] }}</td>
+  </tr>
+{% endfor %}
+```
+
+In a page design, the table's `source` is `sunday` and its `as` is `day`, and the other cells read
+`monday[forloop.index0]` and `tuesday[forloop.index0]`. In a Word template, the row's cells hold the same tags.
+
+DocSpring adds a list field for each of them, `sunday/~`, `monday/~` and `tuesday/~`, so your data has to send each
+one as a list. Entries can be objects too: `{{ monday[forloop.index0].date }}` adds `monday/~/date`.
+
+The loop's list decides how many rows there are, so send the lists with the same number of entries. A position can
+also be a number, an outer loop's position (`forloop.parentloop.index0`), and in HTML and Word templates the variable
+of a loop over numbers (`{% for i in (0..6) %}`) or a value you count with `assign`, `increment` or `decrement`.
+`{{ notes[0] }}` reads the first entry of `notes`, and `notes` becomes a list field.
+
+## Lists inside lists
+
+Each entry can have a list of its own, such as each day's events:
+
+```json
+{
+  "weeks": [
+    {
+      "sunday": {
+        "date": "1",
+        "events": [
+          { "time": "8:00", "name": "Breakfast" },
+          { "time": "10:30", "name": "Swimming" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+- **HTML and Word templates:** loop over the inner list inside the outer loop:
+
+  ```liquid
+  {% for week in weeks %}
+    <tr>
+      <td>
+        <b>{{ week.sunday.date }}</b>
+        {% for event in week.sunday.events %}
+          <p>{{ event.time }} {{ event.name }}</p>
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  ```
+
+  In a Word template, put both of the inner loop's tags in the same cell: the loop repeats only what's in that cell
+  and leaves the row as it is.
+
+- **Page design:** in the table's cell, put the paragraphs for one event in a `repeat` block with `source`
+  `week.sunday.events` and `as` `event` ([Rich text](/docs/page-designer/layout-format/rich-text/#repeat)). In the
+  Page Designer, select the paragraphs and choose **Repeat for each** from the **Logic** menu in the text toolbar. A
+  repeat block's list is a path, never a list read at a position, so for each day's events a page design needs a list
+  of rows, as here, not lists side by side. Inside a repeat block, `forloop` is the block's own loop and
+  `forloop.parentloop` the table's. A repeat block can also sort its entries, as a table sorts its rows (`sort`, or
+  **Sort the entries** in its form).
+
+DocSpring adds `weeks/~/sunday/date`, `weeks/~/sunday/events/~/time` and `weeks/~/sunday/events/~/name`. A day
+whose `events` list is empty prints only its date. Send `"events": []` for a day with none: the template's list fields
+are required, so the API rejects a day without its `events` list.
+
+## Sorting, aligning and days that differ
+
+A calendar usually needs a few more things. Each one works in all three template types:
+
+- **Events in time order.** In HTML and Word templates, sort the list before the loop:
+  `{% assign events = week.sunday.events | sort: "time" %}{% for event in events %}`. A page design's repeat block
+  sorts its entries with `sort`: `[{ "by": "event.time" }]`. Times sort as text, so `"10:30"` comes before
+  `"8:00"`: send them with two digits and a 24-hour clock (`"08:00"`), or sort by a number you send with them.
+- **Lists at the top of their cells.** A day with more events makes its row taller, and the other days' cells
+  center their text in HTML templates and page designs by default. In an HTML template, give the cells
+  `vertical-align: top` in your CSS. In a page design, give the day columns `"verticalAlign": "top"` (**Vertical** in
+  the column's settings). A Word table's cells start at the top unless you change their alignment in Word's Layout
+  tab.
+- **Text for some days only**, such as a holiday's name. In HTML and Word templates, use
+  `{% if week.sunday.holiday %}{{ week.sunday.holiday }}{% endif %}`. In a page design, put the paragraph in a
+  `show_if` block with the condition `week.sunday.holiday != blank`
+  ([Show if](/docs/page-designer/layout-format/rich-text/#show-if)), or **Show if** in the **Logic** menu. Mark
+  `holiday` as not required on the template's fields, so days without one can leave it out.
+- **The month's name in your language.** `{{ month | date: "%B de %Y", "pt" }}` prints "novembro de 2026" in
+  Portuguese, and `%A` gives the day's name
+  ([`date` in other languages](/docs/html-templates/liquid-filters/#date-in-other-languages)).
+
+## When a list arrives as text
+
+A list field takes only a list. If your data sends a value as text where the template reads a list, such as
+`"monday": "2, 9, 16"`, the API rejects the submission and names the field. Send it as a list.
+
+<LinkCard
+  title="Fields and expressions in page designs"
+  href="/docs/page-designer/layout-format/fields-and-expressions/"
+  description="Paths, filters and the fields DocSpring adds for a page design's values"
+/>

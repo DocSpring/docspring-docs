@@ -1,6 +1,6 @@
 ---
 title: Liquid Filters
-description: Reference guide for Liquid filters available in HTML/CSS templates
+description: "The Liquid filters in HTML templates, Word templates and page designs: Liquid's standard filters, and DocSpring's raw, pluralize, delimited, currency, in_time_zone and date in other languages"
 ---
 
 import { Aside, Code } from "@astrojs/starlight/components";
@@ -192,3 +192,62 @@ Include a UTC offset in timestamps you pass to `in_time_zone` (e.g. `2024-05-01T
 {{ 'now' | in_time_zone: "Asia/Kuala_Lumpur" | date: "%Y-%m-%d %H:%M" }}
 => "2020-04-30 16:04"
 ```
+
+---
+
+### `date` in other languages
+
+```liquid
+{{ date | date: "<format>", "<language>" }}
+```
+
+Liquid's [`date`](https://shopify.github.io/liquid/filters/date/) filter takes a language after its format, and
+writes the month and day names in it. The names come from the [Unicode CLDR](https://cldr.unicode.org), the same in
+HTML templates, Word templates, page designs and the free [JSON to PDF](https://docspring.com/tools/json-to-pdf) tool. Without a language,
+`date` prints English names, as Liquid does.
+
+The language translates these names, and everything else in the format prints as usual:
+
+| Format | Prints                                     | Portuguese (`"pt"`) | Russian (`"ru"`) |
+| ------ | ------------------------------------------ | ------------------- | ---------------- |
+| `%B`   | The month, as in a date                    | `novembro`          | `ноября`         |
+| `%b`   | The month, abbreviated (`%h` is the same)  | `nov.`              | `нояб.`          |
+| `%OB`  | The month on its own, such as in a heading | `novembro`          | `ноябрь`         |
+| `%Ob`  | The month on its own, abbreviated          | `nov.`              | `нояб.`          |
+| `%A`   | The day of the week                        | `domingo`           | `воскресенье`    |
+| `%a`   | The day of the week, abbreviated           | `dom.`              | `вс`             |
+
+Some languages, such as Russian, Polish and Greek, write a month differently in a date ("8 ноября") and on its own
+("ноябрь 2026"): use `%OB` for the month on its own. Other languages print the same name for both. `%^B` prints a
+name in capitals, and widths such as `%10B` pad it, as they do in English. `%c` and `%v`, which print names with the
+rest of the date, print them in the language too.
+
+**Parameters:**
+
+- `language` - A language code, such as `"pt"`, `"fr"`, `"de"`, `"ja"` or `"zh-Hant"`, with a region where the
+  names differ, such as `"pt-PT"` or `"de-AT"`. A code with a region DocSpring has no names for uses its language's,
+  so `"pt-BR"` prints `"pt"`'s names, and the case and `_` or `-` don't matter. A language DocSpring doesn't know is an
+  error: the PDF isn't generated, and the error names the language, instead of printing the wrong one. So is a
+  language the CLDR has no month or day names for, such as Latin (`"la"`) or Corsican (`"co"`). A blank
+  language, such as an optional field left empty, prints English names. As with an unknown time zone, the template
+  editor's preview shows this error only for a language written in the template.
+
+**Examples:**
+
+```liquid
+{{ "2026-11-08" | date: "%A, %-d de %B de %Y", "pt" }}
+=> "domingo, 8 de novembro de 2026"
+
+{{ "2026-11-08" | date: "%A %-d %B %Y", "fr" }}
+=> "dimanche 8 novembre 2026"
+
+{{ "2026-11-08" | date: "%-d %B / %OB %Y", "ru" }}
+=> "8 ноября / ноябрь 2026"
+
+{{ "2026-11-08" | date: "%Y年%-m月%-d日 %A", "ja" }}
+=> "2026年11月8日 日曜日"
+
+{{ invoice.issued_on | date: "%-d %B %Y", customer.language }}
+```
+
+A field whose value goes through `date` is a date field, with a language or without one.

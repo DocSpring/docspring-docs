@@ -1,6 +1,6 @@
 ---
 title: Rich Text
-description: Paragraphs, lists, line breaks, fields and formatting in a page design's text boxes and table cells
+description: Paragraphs, lists, repeated blocks, blocks shown only when a condition is true, line breaks, fields, pictures in the line (images, checkboxes, QR codes and barcodes), formatting and colors from the data in a page design's text boxes and table cells
 sidebar:
   order: 7
 ---
@@ -26,11 +26,14 @@ formatting.
 
 ## Blocks
 
-| Block          | Properties                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `paragraph`    | `content`: text, line breaks and fields. `attrs` (optional): `align`, `lineHeight`, `spaceBefore` and `spaceAfter` |
-| `bullet_list`  | `content`: one or more `list_item`s, each with blocks in its `content`                                             |
-| `ordered_list` | As `bullet_list`. `attrs.order` is the number the list starts at (1 when left out)                                 |
+| Block          | Properties                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `paragraph`    | `content`: text, line breaks, fields and pictures. `attrs` (optional): `align`, `lineHeight`, `spaceBefore` and `spaceAfter`   |
+| `bullet_list`  | `content`: one or more `list_item`s, each with blocks in its `content`, the first a paragraph or a list                        |
+| `ordered_list` | As `bullet_list`. `attrs.order` is the number the list starts at (1 when left out)                                             |
+| `repeat`       | `attrs`: `source`, `as` and `sort`. `content`: the blocks to print for each entry of the list ([Repeat](#repeat))              |
+| `show_if`      | `attrs.condition`. `content`: the blocks to print when it's true, and an optional `otherwise` block last ([Show if](#show-if)) |
+| `otherwise`    | `content`: the blocks a `show_if` block prints when its condition is false. Only last in a `show_if`                           |
 
 A paragraph's `align` is `left`, `center`, `right` or `justify`. Its `lineHeight` is a multiple of the font size (0.5
 to 5), and `spaceBefore` and `spaceAfter` are in points. An empty paragraph still takes a line.
@@ -73,32 +76,213 @@ A numbered list that starts at 3, with a second line in its first item:
 }
 ```
 
+## Repeat
+
+A `repeat` block prints its blocks once for each entry of a list, such as each day's events in a calendar's cells.
+`source` is the path to the list, and `as` the name its blocks read each entry by, as in a
+[table](/docs/page-designer/layout-format/table/) ([Lists](/docs/page-designer/layout-format/fields-and-expressions/#lists)).
+It prints nothing for an empty list. Repeat blocks can go inside each other, and in a table's cells they read the
+row's entry: `item.events`. A repeat block that holds only a list prints one list with an item for each entry, so
+a numbered list counts 1, 2, 3, also when a `show_if` block around the list leaves some entries out; with other
+blocks beside it, each entry gets its own list.
+
+`sort` (optional) prints the entries in order, by up to 3 rules that read the entry, the same rules as a
+[table's rows](/docs/page-designer/layout-format/table/#sorting): `[{ "by": "event.priority", "order": "desc" }]`.
+Left out, the entries are in the list's order. `forloop` counts the entries in the list's order, before sorting, as in
+a table, so `notes[forloop.index0]` reads the entry's own note in another list.
+
+The events of a day, each on its own line with its time in red:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "field",
+          "attrs": { "expression": "day.date" },
+          "marks": [{ "type": "bold" }]
+        }
+      ]
+    },
+    {
+      "type": "repeat",
+      "attrs": { "source": "day.events", "as": "event" },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "field",
+              "attrs": { "expression": "event.time" },
+              "marks": [
+                { "type": "textColor", "attrs": { "color": "#c00000" } }
+              ]
+            },
+            { "type": "text", "text": " " },
+            { "type": "field", "attrs": { "expression": "event.name" } }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+DocSpring adds `day/date`, `day/events/~/time` and `day/events/~/name`, and the fields that sort rules read. In the
+Page Designer, select the paragraphs and choose **Repeat for each** from the **Logic** menu in the text toolbar, where
+**Sort the entries** sets the order. The [Lists and Tables](/docs/guides/lists-and-tables/) guide shows a whole
+calendar.
+
+## Show if
+
+A `show_if` block prints its blocks only when its `condition` is true
+([Conditions](/docs/page-designer/layout-format/conditions/)). It can end with an `otherwise` block, whose blocks print
+when the condition is false instead. The `otherwise` block comes last, after at least one other block. Show if blocks
+can go inside repeat blocks and each other, and in a table cell they read the row's entry.
+
+"Paid, thank you" when the invoice is paid, and the amount due when it isn't:
+
+```json
+{
+  "type": "show_if",
+  "attrs": { "condition": "invoice.paid" },
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [{ "type": "text", "text": "Paid, thank you" }]
+    },
+    {
+      "type": "otherwise",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "Amount due: " },
+            {
+              "type": "field",
+              "attrs": { "expression": "invoice.balance | currency" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+In the Page Designer, select the paragraphs and choose **Show if** from the **Logic** menu in the text toolbar. With the
+cursor in the block, the same menu changes its condition, adds or removes its Otherwise part, or removes it and keeps
+its text. Use a Show if block for text that depends on the data, and a box's or section's `condition` to leave out the
+whole box or section.
+
 ## Inline content
 
-| Node         | Shape                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`       | `{ "type": "text", "text": "..." }`. Spaces are kept as typed                                                                                                                   |
-| `hard_break` | `{ "type": "hard_break" }`: a line break                                                                                                                                        |
-| `field`      | `{ "type": "field", "attrs": { "expression": "customer.name" } }`: a value from your data ([Fields and expressions](/docs/page-designer/layout-format/fields-and-expressions/)) |
+| Node                                      | Shape                                                                                                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`                                    | `{ "type": "text", "text": "..." }`. Spaces are kept as typed                                                                                                                   |
+| `hard_break`                              | `{ "type": "hard_break" }`: a line break                                                                                                                                        |
+| `field`                                   | `{ "type": "field", "attrs": { "expression": "customer.name" } }`: a value from your data ([Fields and expressions](/docs/page-designer/layout-format/fields-and-expressions/)) |
+| `image`, `checkbox`, `qr_code`, `barcode` | A picture in the line, at the size you give it ([Pictures in text](#pictures-in-text))                                                                                          |
 
 Text is printed as it's written: `{{` and `<b>` in a text node come out as those characters, and a line break in the
 text starts a new line. A field's value is printed the same way.
+
+## Pictures in text
+
+An `image`, `checkbox`, `qr_code` or `barcode` node sits in its line like a letter: a tick box before each item in a
+list, a small photo beside a name, a QR code at the end of a paragraph. Each has its size in points and reads the data
+where it is, such as the entry of the repeat block or table row around it. DocSpring adds the fields they read. A
+picture in a box that shrinks to fit shrinks with its text.
+
+| Node       | `attrs`                                                                                                                                                                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image`    | `source` (required): `{ "kind": "upload", "slug": "company_logo" }` or `{ "kind": "field", "field": "item.photo" }`, as an [image box's](/docs/page-designer/layout-format/image/). `width` and `height` (required). `scaleType`: `fit` (the default), `fill` or `stretch` |
+| `checkbox` | `checked` (required): a [condition](/docs/page-designer/layout-format/conditions/). `size` (required): its width and height. `mark`: `check` (the default), `cross`, `dot` or `fill`. `color`: the mark's color, black when left out or `null`                             |
+| `qr_code`  | `value` (required): inline content, text and fields, as a [QR code box's](/docs/page-designer/layout-format/qr-code/). `size` (required). `color`: black when left out or `null`. `background`: transparent when left out or `null`                                        |
+| `barcode`  | `value` (required): text and fields. `symbology` (required), one of a [barcode box's](/docs/page-designer/layout-format/barcode/). `width` and `height` (required)                                                                                                         |
+
+Sizes are numbers of points, from 1 to 2000. An image field with no picture in the data prints nothing. Pictures can
+have marks such as `link`, and `fontFamily` and `fontSize` marks on them are ignored.
+
+A checklist: a tick box and the task's name for each task, ticked when it's done:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "repeat",
+      "attrs": { "source": "tasks", "as": "task" },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "checkbox",
+              "attrs": { "checked": "task.done", "size": 9 }
+            },
+            { "type": "text", "text": " " },
+            { "type": "field", "attrs": { "expression": "task.name" } }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+A line with the company's logo and a QR code of the invoice number:
+
+```json
+{
+  "type": "paragraph",
+  "content": [
+    {
+      "type": "image",
+      "attrs": {
+        "source": { "kind": "upload", "slug": "company_logo" },
+        "width": 60,
+        "height": 20
+      }
+    },
+    { "type": "text", "text": " Scan to pay: " },
+    {
+      "type": "qr_code",
+      "attrs": {
+        "value": [
+          { "type": "text", "text": "INV-" },
+          { "type": "field", "attrs": { "expression": "invoice.number" } }
+        ],
+        "size": 36
+      }
+    }
+  ]
+}
+```
+
+In the Page Designer, put the cursor in the text and choose a picture from the **Picture** menu in the text toolbar.
+Select a picture in the text to change its settings or remove it. Use an [image](/docs/page-designer/layout-format/image/),
+[checkbox](/docs/page-designer/layout-format/checkbox/), [QR code](/docs/page-designer/layout-format/qr-code/) or
+[barcode](/docs/page-designer/layout-format/barcode/) box instead for one that has its own place on the page.
 
 ## Marks
 
 Each inline node can have `marks`, up to 20:
 
-| Mark         | Shape                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------- |
-| `bold`       | `{ "type": "bold" }`                                                                                          |
-| `italic`     | `{ "type": "italic" }`                                                                                        |
-| `underline`  | `{ "type": "underline" }`                                                                                     |
-| `strike`     | `{ "type": "strike" }`                                                                                        |
-| `link`       | `{ "type": "link", "attrs": { "href": "https://example.com" } }`. `https:`, `http:` or `mailto:`              |
-| `fontFamily` | `{ "type": "fontFamily", "attrs": { "family": "Lato" } }` ([Fonts](/docs/page-designer/layout-format/fonts/)) |
-| `fontSize`   | `{ "type": "fontSize", "attrs": { "size": "12pt" } }`. A size in points, written with `pt`, such as `"9.5pt"` |
-| `textColor`  | `{ "type": "textColor", "attrs": { "color": "#336699" } }`                                                    |
-| `highlight`  | `{ "type": "highlight", "attrs": { "color": "#ffff00" } }`                                                    |
+| Mark         | Shape                                                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `bold`       | `{ "type": "bold" }`                                                                                                    |
+| `italic`     | `{ "type": "italic" }`                                                                                                  |
+| `underline`  | `{ "type": "underline" }`                                                                                               |
+| `strike`     | `{ "type": "strike" }`                                                                                                  |
+| `link`       | `{ "type": "link", "attrs": { "href": "https://example.com" } }`. `https:`, `http:` or `mailto:`                        |
+| `fontFamily` | `{ "type": "fontFamily", "attrs": { "family": "Lato" } }` ([Fonts](/docs/page-designer/layout-format/fonts/))           |
+| `fontSize`   | `{ "type": "fontSize", "attrs": { "size": "12pt" } }`. A size in points, written with `pt`, such as `"9.5pt"`           |
+| `textColor`  | `{ "type": "textColor", "attrs": { "color": "#336699" } }`, and `rules` ([Colors from the data](#colors-from-the-data)) |
+| `highlight`  | `{ "type": "highlight", "attrs": { "color": "#ffff00" } }`, and `rules`                                                 |
 
 A link, and a total in bold red:
 
@@ -132,3 +316,34 @@ A link, and a total in bold red:
   ]
 }
 ```
+
+## Colors from the data
+
+A `textColor` or `highlight` mark can have `rules`, up to 10 `{ "condition", "color" }`: the text gets the color of
+the first rule whose [condition](/docs/page-designer/layout-format/conditions/) is true, or the mark's own `color` when
+none is (none at all when `color` is `null`). A rule reads the data where the text is, such as the row's entry in a
+table cell, and DocSpring adds the fields it reads.
+
+An amount in red when it's negative, amber over 1,000 and dark grey otherwise:
+
+```json
+{
+  "type": "field",
+  "attrs": { "expression": "item.amount | currency" },
+  "marks": [
+    {
+      "type": "textColor",
+      "attrs": {
+        "color": "#333333",
+        "rules": [
+          { "condition": "item.amount < 0", "color": "#c00000" },
+          { "condition": "item.amount > 1000", "color": "#b45309" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+In the Page Designer, choose **Change with the data** in the toolbar's text color or highlight menu. While you edit
+the text, a dotted underline marks text whose color changes.
