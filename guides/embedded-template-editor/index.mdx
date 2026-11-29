@@ -249,7 +249,7 @@ By default the token can only edit template **content** — fields, field layout
 | --------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `embed_edit_allow_settings`             | `false` | Edit template settings such as the webhook URL, redirect URL, encryption password, public access, and expiration. These settings apply to every published version of the template. |
 | `embed_edit_allow_versioning`           | `false` | Publish, restore, and delete versions, and view version history.                                                                                                                   |
-| `embed_edit_allow_document_replacement` | `false` | Upload a replacement PDF document.                                                                                                                                                 |
+| `embed_edit_allow_document_replacement` | `false` | Upload a replacement PDF document, and reorder, delete and add pages in the Pages tab. Without it, the Pages tab only shows the pages.                                             |
 
 Set these with the authenticated API or in the dashboard. The matching `features` switches (`showSettings`, `showVersions`, `allowPdfReplacement`) are forced off when their capability is disabled, so a host cannot re-enable a disabled capability from the browser.
 

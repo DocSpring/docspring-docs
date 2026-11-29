@@ -94,7 +94,10 @@ PDF (`document.state` is `pending`), new submissions wait for it.
 ## 2. Look at the pages
 
 [Get images of a template's pages](/docs/api/#tag/templates/get/templates/{template_id}/page_images)
-returns a JPEG image of each page, with a temporary link to download it:
+returns a JPEG image of each page, with a temporary link to download it. They're the pages
+the template's generated PDFs have, in their order: fields' `page` numbers count these pages.
+A template whose [pages were changed](/docs/template-editor/pages/) (its `page_list`) leaves
+out its deleted pages, and a blank page that was added has no image (a null `download_url`):
 
 ```bash
 curl https://sync.api.docspring.com/api/v2/templates/tpl_1234567890abcdef01/page_images \
@@ -129,7 +132,9 @@ corner of the page. To place a field at a point on an image, multiply the point'
 pixel coordinates by 2480 and divide them by the image's `width`. A point at pixel
 (238, 476) on a 1190-pixel-wide image is at `x` 496 and `y` 992. Sizes convert the same
 way. To convert from PDF points, divide by the page's width in points
-(`document.page_dimensions`) instead.
+(`document.page_dimensions`) instead. `document.page_dimensions` lists the PDF's own pages
+in the PDF's order, so on a template with a `page_list`, look up the page that
+`page_list.pages` names.
 
 ## 3. Add fields
 
