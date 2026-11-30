@@ -36,17 +36,23 @@ connect it from there. Then ask your assistant to design your first template.
 
 ### Claude
 
-Claude.ai, Claude Desktop and Claude's mobile apps share the same connectors. These buttons open Claude's "Add custom
-connector" dialog with DocSpring's URL filled in:
+Claude.ai, Claude Desktop and Claude's mobile apps share the same connectors. For an account in the US, connect
+[DocSpring from Claude's connectors directory](https://claude.ai/directory/docspring):
 
 <McpInstallButtons client="claude" label="Add to Claude" />
 
-To add it by hand, go to **Customize > Connectors**, click **+ Add**, then **Add custom connector**. Enter `DocSpring`
-as the name and the MCP server URL, then click **Add** and sign in. In a chat, turn DocSpring on from the **+** menu
-under **Connectors**.
+1. Open the US link, or go to **Customize > Connectors** in Claude and find DocSpring in the directory.
+2. Connect DocSpring, then sign in to DocSpring and choose what Claude can do.
 
-Custom connectors work on every Claude plan (the Free plan allows one). On Team and Enterprise plans, an owner adds the
-connector in **Organization settings > Connectors**, then each member connects it from **Customize > Connectors**.
+In a chat, turn DocSpring on from the **+** menu under **Connectors**. Directory connectors work on every Claude plan.
+On Team and Enterprise plans, an owner adds DocSpring in **Organization settings > Connectors**, then each member
+connects it from **Customize > Connectors**. On a Team plan, a member can ask the owners for it with **Request**.
+
+The directory's connector uses the US server, so for an account in the EU, add `https://mcp-eu.docspring.com/mcp` as a
+custom connector. The EU button opens Claude's "Add custom connector" dialog with the URL filled in. To add it by hand,
+go to **Customize > Connectors**, click **+ Add**, then **Add custom connector**. Enter `DocSpring` as the name and the
+EU MCP server URL, then click **Add** and sign in. Custom connectors work on every Claude plan (the Free plan allows
+one), and on Team and Enterprise plans an owner adds them first.
 
 ### Claude Code
 
