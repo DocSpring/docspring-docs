@@ -70,7 +70,8 @@ have, in order, where `1` to `source_pages` are the PDF's pages and the numbers 
 
 This template's PDFs start with the PDF's third page, then a blank US Letter page, then the first page. The PDF's
 second page is deleted. Set `page_list` to `null` to put the PDF's pages back in order and remove the blank pages; a
-blank page with fields can't be removed, only left out of `pages`.
+blank page with fields can't be removed, only left out of `pages`. A blank page is known by its place in `blank_pages`:
+change one's size and the fields on the blank pages after it stay where they were on their pages.
 
 A few things still go by the PDF's own pages:
 
