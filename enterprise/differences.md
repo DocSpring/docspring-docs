@@ -7,6 +7,18 @@ The rest of the docs describe DocSpring's hosted service. DocSpring Enterprise
 runs the same application, so almost all of it applies to your install too. This
 page lists what differs.
 
+## Your license
+
+Your install checks its license with DocSpring about once an hour, sending its license ID and which service is asking,
+and nothing about your documents or usage. If it can't reach us for 30 days, it stops processing documents until it
+can. See
+[The license check](/docs/enterprise/requirements/#the-license-check).
+
+## Scheduled tasks and upgrades
+
+On the hosted service, we run the scheduled tasks and upgrades. On your install, your platform runs three
+[scheduled tasks](/docs/enterprise/scheduled-tasks/), and you choose when to [upgrade](/docs/enterprise/upgrades/).
+
 ## Submissions made while the license isn't valid
 
 A submission that wasn't processed because your license wasn't valid keeps its

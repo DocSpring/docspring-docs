@@ -1,84 +1,81 @@
 ---
 title: DocSpring Enterprise
-description: Run DocSpring on your own infrastructure. Requirements, deployment options, configuration, release notes and the Admin API.
+description: Run DocSpring on your own infrastructure. How it's packaged, which deployment to choose, configuration, release notes and the Admin API.
 sidebar:
   label: Overview
   order: 1
 ---
 
-import { Aside, CardGrid } from "@astrojs/starlight/components";
+import { CardGrid } from "@astrojs/starlight/components";
 import LinkCard from "@components/LinkCard.astro";
 
-DocSpring Enterprise runs DocSpring on your own infrastructure. DocSpring is a
-Rails application, released as a Docker image for both AMD64 and ARM64.
+DocSpring Enterprise runs DocSpring on your own infrastructure: the same application as our hosted service, in your
+cloud account or data center, with your documents and data in your own database and storage.
 
-## Requirements
+It's one [Docker image](/docs/enterprise/docker-image/), built for both amd64 and arm64 servers, so it runs on any
+platform that runs Linux containers. Alongside it, you provide PostgreSQL, Redis, file storage (an S3 or Google Cloud
+Storage bucket) and an email service. The [Requirements](/docs/enterprise/requirements/) page has the details.
 
-- PostgreSQL 14 or later. We run PostgreSQL 17 and recommend it for new installs.
-- Redis 6.2 or later.
-- A file storage service, such as AWS S3 or Google Cloud Storage.
-- Your DocSpring license key and the credentials for DocSpring's Docker
-  registry. We send these to you by email.
+## Choose a deployment
 
-## Deployment options
+Our [deployment configs](https://github.com/DocSpring/docspring-enterprise) are open source, and each one sets up the
+same [services](/docs/enterprise/services/), release command and [scheduled tasks](/docs/enterprise/scheduled-tasks/).
+Pick the one that matches what your team already runs:
 
-### AWS via Convox
+| If you...                                      | Use                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| Want to try DocSpring, or run it on one server | [Docker Compose](/docs/enterprise/deploy/docker-compose/)   |
+| Run Kubernetes (EKS, GKE, AKS or your own)     | [Kubernetes](/docs/enterprise/deploy/kubernetes/)           |
+| Use AWS and don't want to manage servers       | [AWS ECS](/docs/enterprise/deploy/aws-ecs/)                 |
+| Want a ready-made Kubernetes cluster on AWS    | [AWS via Convox](/docs/enterprise/aws-convox/installation/) |
+| Use Aptible                                    | [Aptible](/docs/enterprise/deploy/aptible/)                 |
 
-[Convox](https://www.convox.com/) is an open source PaaS that runs in your own
-AWS account. It sets up a Kubernetes cluster on
-[EKS](https://aws.amazon.com/eks/) and uses
-[Terraform](https://www.terraform.io/) to manage your infrastructure config and
-state.
+Most production installs use Kubernetes or AWS ECS. Docker Compose is the quickest to set up, and it's fine for
+production when one server is enough and a minute of downtime during upgrades is acceptable.
 
-Convox offers a hosted Console service and paid support plans, but the
-[Convox Rack](https://github.com/convox/convox) itself is open source and free
-to use. Our install script sets up a free, self-hosted Convox Rack on AWS. You
-don't need the Convox Console.
-
-<LinkCard
-  title="Install DocSpring on AWS with Convox"
-  href="/docs/enterprise/aws-convox/installation/"
-  description="Set up a Convox Rack, Postgres, Redis and an S3 bucket with one script"
-/>
-
-<Aside type="tip">
-  Let us know if you need our Convox install script to support another cloud,
-  such as Google Cloud, DigitalOcean or Microsoft Azure.
-</Aside>
-
-### Helm charts for Kubernetes
-
-If you already run a Kubernetes cluster, you can set up DocSpring with our Helm
-charts:
-[DocSpring/docspring_helm_chart](https://github.com/DocSpring/docspring_helm_chart).
-
-### Aptible
-
-[Aptible](https://www.aptible.com/) is a PaaS for deploying secure and
-compliant infrastructure. See
-[DocSpring/docspring-enterprise-aptible](https://github.com/DocSpring/docspring-enterprise-aptible)
-for setup instructions.
-
-## Release notes
-
-The [DocSpring Enterprise releases](https://docspring.com/enterprise-releases)
-page lists every release of the Enterprise image, with its version tag and
-release notes.
-
-## Configure and automate
+On another platform (Nomad, Google Cloud Run, Azure Container Apps, OpenShift, Render), follow
+[Services and settings](/docs/enterprise/services/): it lists everything an install runs. Our configs are a good
+reference too. Each folder has an `AGENTS.md`, so a coding agent can adapt one for you.
 
 <CardGrid>
   <LinkCard
-    title="Custom domain and SSL"
-    href="/docs/enterprise/configuration/custom-domain-and-ssl/"
+    title="Docker Compose"
+    href="/docs/enterprise/deploy/docker-compose/"
+    description="One Linux server, with PostgreSQL, Redis and automatic HTTPS"
   />
+  <LinkCard
+    title="Kubernetes"
+    href="/docs/enterprise/deploy/kubernetes/"
+    description="A Helm chart for EKS, GKE, AKS and self-managed clusters"
+  />
+  <LinkCard
+    title="AWS ECS"
+    href="/docs/enterprise/deploy/aws-ecs/"
+    description="A Terraform module: Fargate, RDS, ElastiCache and S3"
+  />
+  <LinkCard
+    title="AWS via Convox"
+    href="/docs/enterprise/aws-convox/installation/"
+    description="An install script that sets up a Convox Rack on EKS"
+  />
+</CardGrid>
+
+## Releases and upgrades
+
+Each release is a new image version. The [DocSpring Enterprise releases](https://docspring.com/enterprise-releases)
+page lists them with their release notes, and we email the notes to your license contacts.
+[Upgrades and backups](/docs/enterprise/upgrades/) explains how to move to a new version.
+
+## Configure
+
+<CardGrid>
   <LinkCard
     title="Environment variables"
     href="/docs/enterprise/configuration/environment-variables/"
   />
   <LinkCard
-    title="Error reporting"
-    href="/docs/enterprise/configuration/error-reporting/"
+    title="Domains and HTTPS"
+    href="/docs/enterprise/configuration/domains-and-https/"
   />
   <LinkCard
     title="Email notifications"
@@ -87,6 +84,14 @@ release notes.
   <LinkCard
     title="Single sign-on"
     href="/docs/enterprise/configuration/single-sign-on/"
+  />
+  <LinkCard
+    title="Data retention"
+    href="/docs/enterprise/configuration/data-retention/"
+  />
+  <LinkCard
+    title="Error reporting"
+    href="/docs/enterprise/configuration/error-reporting/"
   />
   <LinkCard
     title="AI field detection"
@@ -100,5 +105,7 @@ release notes.
   description="Export and import accounts and templates, and manage accounts and users"
 />
 
-Contact [support@docspring.com](mailto:support@docspring.com) if you need help
-getting started.
+The rest of these docs describe our hosted service, and almost all of them apply to your install too.
+[Differences from the hosted service](/docs/enterprise/differences/) lists what doesn't.
+
+Contact [support@docspring.com](mailto:support@docspring.com) if you need help getting started.

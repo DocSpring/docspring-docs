@@ -3,40 +3,35 @@ title: Uninstall Convox and DocSpring
 description: Remove DocSpring Enterprise and every AWS resource that Convox created from your AWS account.
 sidebar:
   label: Uninstall
-  order: 6
+  order: 7
 ---
 
-You can remove Convox and DocSpring from your AWS account with a few commands.
+Uninstalling deletes your DocSpring database and files. Export anything you want to keep first.
 
-:::note
-It is safe to run the uninstall command in an AWS account that has other
-resources. It only deletes the resources that Convox created.
-:::
+The uninstall only deletes the resources that Convox and the install script created, so it's safe in an AWS account
+that has other resources. Run these steps in order, from the `convox` folder of your `docspring-enterprise` checkout,
+signed in to AWS as you were for the install:
 
-To uninstall DocSpring Enterprise, follow these steps in order:
-
-1. Turn off **Termination Protection** on any resources where you turned it on.
-2. Delete every file in the S3 bucket that holds your template PDFs and
-   submissions. The bucket's name is in the `DOCSPRING_AWS_UPLOADS_S3_BUCKET`
-   environment variable, or `AWS_UPLOADS_S3_BUCKET` on older installations
-   (`convox env | grep S3_BUCKET`). You need an AWS access key
-   with admin permissions:
+1. Turn off the database's deletion protection. Its identifier is `<rack name>-rds-<random_id>`, with `random_id` from
+   `.installer_config.json`, and the RDS console lists it too:
 
    ```bash
-   export AWS_ACCESS_KEY_ID=<your admin access key ID>
-   export AWS_SECRET_ACCESS_KEY=<your admin secret access key>
-   aws s3 rm "s3://<your bucket name>" --recursive
+   aws rds modify-db-instance --db-instance-identifier <identifier> \
+     --no-deletion-protection --apply-immediately
    ```
 
-3. Delete the `docspring` Convox app:
+2. Empty the S3 bucket that holds your templates and PDFs, including its old versions: in the S3 console, select the
+   bucket and click **Empty**. Its name is in `DOCSPRING_AWS_UPLOADS_S3_BUCKET` (`convox env | grep S3_BUCKET`).
+
+3. Delete the `docspring` app:
 
    ```bash
    convox apps delete docspring
    ```
 
-4. Uninstall Convox. This deletes every AWS resource that Terraform and Convox
-   manage:
+4. Uninstall the rack. This deletes every AWS resource that its Terraform config manages, including the database,
+   Redis and the bucket:
 
    ```bash
-   convox rack uninstall aws <your rack name>
+   convox rack uninstall "$(cat .rack_name)"
    ```

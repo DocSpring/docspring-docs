@@ -2,7 +2,7 @@
 title: Single Sign-On
 description: Let people sign in to DocSpring Enterprise with Okta, Microsoft Entra ID, Google Workspace or another OpenID Connect provider, and add new users to your account automatically.
 sidebar:
-  order: 7
+  order: 4
 ---
 
 DocSpring Enterprise can sign people in with your identity provider through OpenID Connect. Okta, Microsoft Entra ID,
@@ -52,8 +52,8 @@ marked as unverified.
   `DOCSPRING_OPENID_AUTOLINK_ACCOUNTS=true`, the first sign-in with the button links them instead. People who use
   two-factor authentication still enter their code.
 - **Someone new** who signs in with the button gets a user in your account when you set
-  `DOCSPRING_OPENID_AUTOJOIN_ACCOUNT_ID` to your account's ID (`acc_...`, on the account's page in the admin
-  dashboard at `/admin`). Without it, the sign-in page's button doesn't create users:
+  `DOCSPRING_OPENID_AUTOJOIN_ACCOUNT_ID` to your account's ID (`acc_...`, on the account's page in the
+  [admin dashboard](/docs/enterprise/admin-users/)). Without it, the sign-in page's button doesn't create users:
   invite them to your account, and they link your provider once they've signed in.
 
 People can still sign in with an email address and password as well.

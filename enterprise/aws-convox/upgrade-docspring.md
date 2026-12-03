@@ -2,42 +2,34 @@
 title: Upgrade DocSpring
 description: Upgrade DocSpring Enterprise on Convox to a new release with a rolling, zero-downtime deploy.
 sidebar:
-  order: 4
+  order: 3
 ---
 
-Run the update script in your `docspring_enterprise` repository:
+1. Read the [release notes](https://docspring.com/enterprise-releases) of the new version, and of any versions between
+   yours and it.
+2. Back up the database: [Upgrades](/docs/enterprise/upgrades/) says how, and what to do if an upgrade fails.
+3. In the `convox` folder of your `docspring-enterprise` checkout, change the version tag on every `image:` line in
+   `convox.yml`.
+4. Run the update script:
+
+   ```bash
+   ./update.sh
+   ```
+
+The script builds a release from `convox.yml`, runs the release command (`run_as_deploy rake db:prepare`, which runs
+any new database migrations) with that release, and only if that succeeds promotes it. Convox replaces the containers
+a few at a time, so DocSpring stays up during the upgrade.
+
+`./update.sh` also deploys any other change to `convox.yml` or to the app's environment variables.
+
+## Go back to the previous release
+
+`convox releases` lists your releases. To go back to an earlier one:
 
 ```bash
-./update.sh
+convox releases rollback <release ID> --rack "$(cat .rack_name)" --wait
 ```
 
-It pulls the DocSpring Docker image, runs any new database migrations, and does a
-rolling upgrade with zero downtime. If you have
-[pinned the image version](/docs/enterprise/aws-convox/installation/#pin-the-docker-image-version),
-change the version tag in `convox.yml` first.
-
-The [DocSpring Enterprise releases](https://docspring.com/enterprise-releases)
-page lists every version and its release notes.
-
-The script builds a new release, runs `bin/pre_release` in it, then promotes it:
-
-```bash
-#!/bin/bash
-set -eo pipefail
-CURRENT_DIR=$(dirname "$0")
-
-if ! [ -f "${CURRENT_DIR}/.rack_name" ]; then
-  echo "ERROR: .rack_name file not found"
-  exit 1
-fi
-RACK_NAME=$(cat "${CURRENT_DIR}/.rack_name")
-
-echo "[${RACK_NAME}] => Creating new build..."
-RELEASE_ID=$(convox build --id --rack "${RACK_NAME}")
-
-echo "[${RACK_NAME}] => Running bin/pre_release in: $RELEASE_ID"
-convox run --release "$RELEASE_ID" command bin/pre_release --rack "${RACK_NAME}"
-
-echo "[${RACK_NAME}] => Promoting Release: $RELEASE_ID"
-convox releases promote "$RELEASE_ID" --rack "${RACK_NAME}"
-```
+The database stays as it is: our migrations keep the previous release working. Before going back further than one
+release, contact [support@docspring.com](mailto:support@docspring.com), since restoring the backup is the only way to
+undo a migration.

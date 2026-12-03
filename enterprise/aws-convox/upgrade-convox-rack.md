@@ -2,7 +2,7 @@
 title: Upgrade Convox Rack
 description: Upgrade your Convox Rack and Kubernetes version with the Convox CLI or by hand with Terraform.
 sidebar:
-  order: 5
+  order: 4
 ---
 
 You can update your Convox Rack with the Convox CLI, or by hand with the Terraform

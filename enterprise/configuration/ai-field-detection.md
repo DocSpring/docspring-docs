@@ -54,11 +54,6 @@ because the server ran short of memory, and the worker's log says how much was
 free. The worker's other jobs carry on. A container without a memory limit
 isn't checked.
 
-The `-ai-field-detection` image tags are no longer published. One release
-(`d00027eac5`) had them. If you use one, switch to the release's plain tag (for
-example `<version>` or `latest`) and set
-`DOCSPRING_AI_FIELD_DETECTION_ENABLED=true`.
-
 ## Turn on AI field naming
 
 Set `DOCSPRING_AI_FIELD_NAMING_PROVIDER` on the **web** and **worker** services,

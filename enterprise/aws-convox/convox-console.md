@@ -2,7 +2,7 @@
 title: Convox Console
 description: What the hosted Convox Console offers, and why the DocSpring Enterprise install manages its Convox Rack with the CLI instead.
 sidebar:
-  order: 3
+  order: 6
 ---
 
 The Convox Console is a free hosted service that manages and backs up your Convox

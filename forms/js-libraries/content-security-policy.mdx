@@ -25,8 +25,7 @@ Web Forms JS shows the image at a web address someone types in an image field. T
 `img-src`. Without it, the field says it has no preview, and the form still sends the address.
 
 For an account in the EU region, use `app-eu.docspring.com` and `api-eu.docspring.com` instead of
-`app.docspring.com` and `api.docspring.com`. Enterprise deployments use their own DocSpring domain for all of these,
-and for the scripts and stylesheets too when they load them from it instead of the CDN.
+`app.docspring.com` and `api.docspring.com`.
 
 The script on your page that calls `DocSpring.createVisualForm()` (or one of the other functions) is your own: allow it
 as you allow your other scripts, for example with a nonce. When the browser blocks something, its console names the

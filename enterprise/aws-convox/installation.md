@@ -7,233 +7,159 @@ sidebar:
 ---
 
 :::note[Time required]
-About 40 minutes: 10 minutes of setup, then about 30 minutes for the install script to run.
+About 45 minutes: 10 minutes of setup, then about 35 minutes for the install script to run.
 :::
 
-These instructions install DocSpring Enterprise on AWS with Convox. They set up a
-highly available, auto-scaling EKS (Kubernetes) cluster to run DocSpring. The
-install script also sets up Postgres (RDS), Redis (ElastiCache) and an S3 bucket
-for file storage. Convox writes Terraform config for all of these resources, so
-once your Convox Rack is running you can manage your infrastructure with the
-`terraform` CLI and keep the config in a git repository.
+The install script sets up DocSpring Enterprise in your AWS account with the free and open source
+[Convox Rack](https://github.com/convox/convox): a highly available, autoscaling EKS (Kubernetes) cluster, a PostgreSQL
+database (RDS), Redis (ElastiCache with TLS) and an S3 bucket for files. Convox keeps the Terraform config for all of
+them, so once the install has finished you can manage your infrastructure with `terraform` and keep the config in a git
+repository.
 
-The install uses the free and open source [Convox Rack](https://github.com/convox/convox)
-to set up your cluster and resources. Convox also offers a hosted Console that you
-can sign up for at [convox.com](https://convox.com/). Your installation doesn't need
-it: see [Convox Console](/docs/enterprise/aws-convox/convox-console/).
+Convox also offers a hosted Console at [convox.com](https://convox.com/). Your installation doesn't need it: see
+[Convox Console](/docs/enterprise/aws-convox/convox-console/).
 
-We also recommend reading the [Convox documentation](https://convox.com/docs).
+## What you need
 
-## Requirements
+- An AWS account, and permission to create VPCs, EKS clusters, IAM roles, RDS, ElastiCache and S3 resources in it.
+- Your DocSpring license key and the access key ID and secret for DocSpring's Docker registry, which we email you.
+- macOS or Linux, with:
+  - [Ruby](https://www.ruby-lang.org/en/documentation/installation/) 3.2 or later
+  - the [Convox CLI](https://docs.convox.com/installation/cli) 3.24.10 or later
+  - the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) v2.9 or later
+  - [Terraform](https://developer.hashicorp.com/terraform/install) 1.6 or later, or
+    [OpenTofu](https://opentofu.org/docs/intro/install/)
 
-- An AWS account with administrator permissions.
-- The access key ID and secret for DocSpring's Docker registry, and your DocSpring
-  license key. We send these to you by email.
+On macOS: `brew install ruby awscli hashicorp/tap/terraform`, then install the Convox CLI from the link above. The
+script checks these tools before it starts, and says how to install anything that's missing.
 
-## Install the Convox and AWS CLI tools
+## Sign in to AWS
 
-On macOS:
-
-```bash
-brew install convox awscli
-convox --version    # Should be at least 3.18.6
-aws --version       # Should be at least 2.15.54
-```
-
-For other platforms, see the
-[Convox installation instructions](https://docs.convox.com/installation/cli)
-and the
-[AWS CLI installation instructions](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-install.html).
-
-## Install Ruby and Bundler
-
-The install script needs Ruby 2.5 or later (3.x is fine) and Bundler:
+The script uses the AWS CLI's credentials. Sign in with IAM Identity Center (SSO) or a role, rather than creating an
+access key:
 
 ```bash
-ruby --version        # Should be at least 2.5
-bundler --version     # Should be at least 1.0.0
+aws configure sso --profile docspring-admin   # once
+aws sso login --profile docspring-admin
+export AWS_PROFILE=docspring-admin
 ```
 
-See the [Ruby installation instructions](https://www.ruby-lang.org/en/documentation/installation),
-then run `gem install bundler`.
+Before it changes anything, the script shows the AWS account and the user or role it will use, and the region.
 
-## Create a temporary AWS access key for an admin user
+## Download the install script
 
-1. Sign in to your AWS account.
-2. Go to [AWS Identity and Access Management (IAM)](https://console.aws.amazon.com/iam/home).
-3. Click **Users**.
-4. Click **Add User**.
-5. Set the username to `docspring-enterprise`.
-6. Click **Next**.
-7. In the **Permissions options** section, select **Attach policies directly**.
-8. In the **Permissions policies** section, type `AdministratorAccess` into the search input.
-9. Check the box for the **AdministratorAccess** policy (only the first one).
-
-   ![The AWS IAM "Set permissions" step with the AdministratorAccess policy checked](@images/enterprise/iam-attach-administrator-access.png)
-
-10. Click **Next**.
-11. Click **Create user**.
-12. Click the `docspring-enterprise` user.
-13. Click **Security credentials**.
-
-    ![The docspring-enterprise IAM user's summary page, with the Security credentials tab highlighted](@images/enterprise/iam-user-security-credentials.png)
-
-14. Scroll down to the **Access keys** section and click **Create access key**.
-15. Click **Other**, then **Next**. (You can ignore the details on this page.)
-16. Click **Create access key**.
-17. Click **Show** to reveal the secret access key.
-18. Copy the access key ID and secret. You'll need them for the install script.
-
-    ![The AWS "Retrieve access keys" page, with the access key and secret access key redacted](@images/enterprise/iam-access-key.png)
-
-## Clone the docspring_enterprise repository
-
-This repository contains a Convox configuration file and the install script that
-sets up your infrastructure on AWS. Go to the directory where you keep code (or
-your home directory) and run:
+The script and DocSpring's Convox configuration are in the `convox` folder of
+[DocSpring/docspring-enterprise](https://github.com/DocSpring/docspring-enterprise/tree/main/convox):
 
 ```bash
-git clone https://github.com/DocSpring/docspring_enterprise.git
-cd docspring_enterprise
+git clone https://github.com/DocSpring/docspring-enterprise.git
+cd docspring-enterprise/convox
 ```
+
+Keep this folder: you deploy upgrades from it, and it holds your settings.
 
 ## Run the install script
-
-The install script doesn't change any existing resources or services in your AWS
-account. Convox can also remove everything it creates, if you need to uninstall
-DocSpring or start again.
-
-Run the install script:
 
 ```bash
 ./install.rb
 ```
 
-The script asks for your AWS region (default: `us-east-1`), the access key ID and
-secret of your AWS admin user, a name for your Convox installation, the access key
-ID and secret for DocSpring's Docker registry, your DocSpring license key, and an
-email address for the DocSpring admin user. It generates a random password for the
-admin user. It then shows a summary and asks you to confirm:
+It asks for your AWS region (default `us-east-1`), a name for your Convox rack, the Docker registry credentials, your
+license key and an email address for the first DocSpring admin user. It generates everything else, including the admin
+password, then shows a summary with the secrets hidden and asks you to confirm.
 
-![The install script's summary of the configuration, with credentials, the license key, the admin password and the bucket name redacted](@images/enterprise/install-script-summary.png)
+The script then creates the EKS cluster (about 15 minutes), the database, Redis and the S3 bucket (another 15
+minutes), and deploys DocSpring. Before it starts the services, it runs the release command, which creates the database
+schema and your admin user. Last, it checks the database, Redis, S3 and background jobs, and generates a test PDF.
 
-Enter `yes` to continue.
-
-The script now creates all the resources in your AWS account. It creates the EKS
-cluster (about 10 to 15 minutes), then the Postgres and Redis resources (another
-10 to 15 minutes) and the S3 bucket, and deploys DocSpring. The whole process
-takes about 30 minutes.
+To see what the script would do without changing anything, run `./install.rb plan`. `./install.rb status` shows what
+exists.
 
 :::tip
-The install script is idempotent: it is safe to run more than once. If it stops
-with an error, run it again. It checks the resources that already exist and
-carries on where it left off. (Please let us know if it crashes.)
+If the script stops with an error, fix what it describes and run it again. Each step checks what already exists and is
+skipped when it's done, so it carries on where it stopped.
 :::
 
-When the script has finished, it prints your DocSpring installation's address and
-the admin user's email and password. Sign in with them, then set up your templates
-and start using the DocSpring API.
+### Your settings file
+
+The script saves every setting to `.installer_config.json` as soon as it knows it, so a second run uses the same names
+and passwords. The file holds the generated secrets: keep it out of git and somewhere safe. Copy
+`data_encryption_key` from it to your password manager or another place outside AWS: without it, the data DocSpring
+stores can't be read.
+
+### Running it without prompts
+
+To run the install from CI or a coding agent, pass every setting and add `--yes`, which never prompts, and `--json`,
+which prints one JSON event per line:
+
+```bash
+CONVOX_INSTALLER_DOCKER_REGISTRY_PASSWORD="$REGISTRY_SECRET" \
+CONVOX_INSTALLER_DOCSPRING_LICENSE="$DOCSPRING_LICENSE" \
+./install.rb --yes --json --stack-name docspring-enterprise --aws-region us-east-1 \
+  --docker-registry-username "$REGISTRY_ACCESS_KEY_ID" --admin-email admin@example.com
+```
+
+`./install.rb --help` lists every setting. A run with a missing setting exits with code 2 and names it.
+
+## Sign in
+
+When the script has finished, it prints your installation's address, a `convox.cloud` host name. Sign in with the admin
+email address and the `admin_password` from `.installer_config.json`, then change the password.
 
 ## Pin the Docker image version
 
-The default `convox.yml` uses the latest Docker image. We recommend pinning a
-version so that you decide when to upgrade. Add the version tag (e.g.
-`:2724aeb4`) to the end of the image URL for every service in `convox.yml`
-that has an `image:` line (`web`, `worker` and `command`). For example:
+`convox.yml` starts with the latest DocSpring image. Pin a version so that you decide when to upgrade: add its tag to
+the end of every `image:` line (`web`, `worker`, `worker-gj` and `command`):
 
 ```yaml
-image: <account_id>.dkr.ecr.us-east-1.amazonaws.com/docspring/enterprise:2724aeb4
+image: 691950705664.dkr.ecr.us-east-1.amazonaws.com/docspring/enterprise:c648191044
 ```
 
-The [DocSpring Enterprise releases](https://docspring.com/enterprise-releases)
-page lists every version tag.
+The [DocSpring Enterprise releases](https://docspring.com/enterprise-releases) page lists every version. Deploy the
+change with `./update.sh` ([Upgrade DocSpring](/docs/enterprise/aws-convox/upgrade-docspring/)).
 
-## Set up a custom domain and SSL certificate
+## Set up your domain and email
 
-Follow our guide to
-[set up a custom domain and SSL certificate](/docs/enterprise/configuration/custom-domain-and-ssl/).
-
-## Revoke the admin user's access key (optional)
-
-You don't need the `docspring-enterprise` admin user once the installation has
-finished: Convox creates its own IAM user with limited permissions. To protect your
-AWS account, revoke access keys that you no longer use. In IAM, click the
-`docspring-enterprise` user, go to the **Security credentials** tab, and click
-**Make inactive** on the access key. You can also delete the user.
-
-## Health checks
-
-DocSpring has a health check endpoint at `/health`. When everything is working,
-it responds with a 200 status code and the body `success`. It checks the database
-connection, the Redis connection and the Rails cache.
-
-`/health/site` is a minimal health check that only checks that the Rails
-application has booted and can respond to HTTP requests.
-
-A request to the app waits for a free web server thread, so when every thread is
-busy, these checks can time out even though the server is fine. With
-`DOCSPRING_PUMA_READINESS_PORT` set, the web server also answers readiness checks
-on that port (any path), while its workers are running, without waiting for a
-thread. It needs worker processes (`WEB_CONCURRENCY` of 1 or more).
+- [Custom domain and SSL certificate](/docs/enterprise/aws-convox/custom-domain/)
+- [Email notifications](/docs/enterprise/configuration/email-notifications/): the install turns emails off
+  (`DOCSPRING_DISABLE_EMAILS=true`) until you set up a provider. Set it to `false` with your provider's settings.
 
 ## Back up your Terraform state
 
-Convox creates a Terraform config directory in your home directory. On macOS, it
-is at `~/Library/Preferences/convox/racks/<rack name>`.
+Convox keeps your rack's Terraform config and state in a directory on your computer:
+`~/Library/Preferences/convox/racks/<rack name>` on macOS, `~/.config/convox/racks/<rack name>` on Linux. The install
+script adds its database, Redis and S3 config there too.
 
-You can `cd` to this directory to inspect the Terraform config and state, make
-changes, and run `terraform plan` and `terraform apply`. See
-[Convox CLI and Terraform](/docs/enterprise/aws-convox/convox-cli-and-terraform/).
+You can `cd` to this directory to inspect the config and state, make changes, and run `terraform plan` and
+`terraform apply`. See [Convox CLI and Terraform](/docs/enterprise/aws-convox/convox-cli-and-terraform/).
 
-We recommend initializing a git repository in this directory to back up your
-Terraform config and state. Be careful with these files: they contain API tokens
-and other sensitive information. If you store the repository on GitHub, encrypt
-your `tfstate` file with [git-crypt](https://github.com/AGWA/git-crypt) or a
-similar tool.
+Back up this directory, for example in a private git repository. The files contain API tokens and passwords, so if you
+store them on GitHub, encrypt `terraform.tfstate` with [git-crypt](https://github.com/AGWA/git-crypt) or a similar tool.
 
 :::caution
-Make sure you back up `terraform.tfstate`. If you lose it, you won't be able to
-manage your Convox Rack. It is possible to recreate it by hand, but that takes
-hours of work.
+Make sure you back up `terraform.tfstate`. If you lose it, you won't be able to manage your Convox rack. It's possible
+to recreate it by hand, but that takes hours of work.
 :::
 
 ## Configuration
 
-The [environment variables](/docs/enterprise/configuration/environment-variables/)
-page lists every way to configure DocSpring. You can also visit the `/admin/system`
-page on your DocSpring installation to see the configuration variables and their
-current values.
+The [environment variables](/docs/enterprise/configuration/environment-variables/) page lists every way to configure
+DocSpring. The `/admin/system` page on your installation shows the current values.
 
-Set environment variables with `convox env set VAR=value`. For example:
+Set environment variables with `convox env set`, then deploy them with `./update.sh`. For example:
 
 ```bash
 convox env set DOCSPRING_POSTMARK_API_TOKEN=<your Postmark server token>
 ```
 
-- [Custom domain and SSL certificate](/docs/enterprise/configuration/custom-domain-and-ssl/)
-- [Environment variables](/docs/enterprise/configuration/environment-variables/)
-- [Error reporting](/docs/enterprise/configuration/error-reporting/)
-- [Email notifications](/docs/enterprise/configuration/email-notifications/)
-
-You can also use third-party services to monitor your installation:
-
-- Performance monitoring: [Skylight](https://www.skylight.io/) (set
-  `SKYLIGHT_AUTHENTICATION`).
-- Logs and infrastructure: services such as [New Relic](https://newrelic.com/),
-  [Datadog](https://www.datadoghq.com/), [Loggly](https://www.loggly.com/) and
-  [Papertrail](https://www.papertrail.com/).
-- Uptime and scheduled jobs: services such as
-  [UptimeRobot](https://uptimerobot.com/), [NodePing](https://nodeping.com/),
-  [Cronitor](https://cronitor.io/) and [Cronhub](https://cronhub.io/). Uptime
-  monitors can check the [health check endpoints](#health-checks).
+[Services](/docs/enterprise/services/) describes the health check endpoints, which uptime monitors can check.
 
 ## Further resources
 
-- [Upgrade DocSpring to the latest version](/docs/enterprise/aws-convox/upgrade-docspring/)
-  ([latest DocSpring release](https://docspring.com/enterprise-releases))
+- [Upgrade DocSpring](/docs/enterprise/aws-convox/upgrade-docspring/)
 - [Upgrade Convox and Kubernetes](/docs/enterprise/aws-convox/upgrade-convox-rack/)
   ([latest Convox release](https://github.com/convox/convox/releases))
 - [Work with the Convox CLI and your Terraform config](/docs/enterprise/aws-convox/convox-cli-and-terraform/)
-- [Convox documentation](https://convox.com/docs)
+- [Convox documentation](https://docs.convox.com/)
 
 Contact [support@docspring.com](mailto:support@docspring.com) if you need any help.

@@ -2,7 +2,7 @@
 title: Convox CLI and Terraform
 description: How the Convox CLI uses your Terraform config directory when you change rack parameters or update your Convox Rack.
 sidebar:
-  order: 2
+  order: 5
 ---
 
 Your Terraform config directory (see

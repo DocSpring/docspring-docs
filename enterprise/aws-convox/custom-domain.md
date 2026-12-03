@@ -1,9 +1,9 @@
 ---
-title: Custom Domain and SSL Certificate
+title: Custom Domain on Convox
 description: Serve DocSpring Enterprise on Convox from your own domain, with a free Let's Encrypt SSL certificate.
 sidebar:
   label: Custom Domain and SSL
-  order: 1
+  order: 2
 ---
 
 Convox uses Let's Encrypt to issue SSL certificates, by running
@@ -25,8 +25,8 @@ Cloudflare:
 
 ## Configure the domain in convox.yml and deploy
 
-1. Go to your `docspring_enterprise` directory and open `convox.yml` in your text
-   editor.
+1. Go to the `convox` folder of your `docspring-enterprise` checkout and open
+   `convox.yml` in your text editor.
 2. Change the `# domain: docspring.example.com` line to `domain: <your domain>`
    (remove the `#` at the start of the line to uncomment it).
 3. Run:

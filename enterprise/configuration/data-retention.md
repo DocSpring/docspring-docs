@@ -6,9 +6,10 @@ sidebar:
 ---
 
 DocSpring Enterprise deletes nothing by itself until you turn it on. Each kind
-of deletion has its own environment variable, and one scheduled task runs them
-all. Until a setting is on, its part of the task only logs how many records it
-would delete, so you can check the numbers first.
+of deletion has its own environment variable, and the daily
+[scheduled task](/docs/enterprise/scheduled-tasks/) runs them all. Until a
+setting is on, its part of the task only logs how many records it would delete,
+so you can check the numbers first.
 
 ## What needs no setup
 
@@ -26,24 +27,12 @@ These work as soon as you upgrade:
   a record of the hashes of the signed PDF and its audit trail to your database.
   Nothing deletes these records.
 
-Your nightly timer (`update-submissions` in the `convox.yml` our installer made)
-runs the expiry, and restarts any deletion or signing record whose background
-job was lost. Keep it scheduled.
+The daily scheduled task (`rake timers:daily`) runs the expiry, and restarts
+any deletion or signing record whose background job was lost. Keep it
+scheduled.
 
-## Add the data retention timer
-
-Add this timer to `convox.yml` and deploy:
-
-```yaml
-timers:
-  data-retention:
-    schedule: 30 7 * * ?
-    command: run_command deploy DATABASE_URL rake timers:data_retention
-    service: command
-```
-
-With no settings on, it changes nothing: each run logs what it would delete.
-Read the log with `convox logs`.
+With no settings on, the data retention part of that task changes nothing: each
+run logs what it would delete. Look for it in the scheduled task's logs.
 
 ## Settings
 
@@ -69,23 +58,23 @@ page.
 
 Until `DOCSPRING_SIGNING_RECORD_PURGE_ENABLED` is on, a signed document that
 expires loses its data and PDF but keeps its signature requests, signature
-images and audit trail, as it did before. Accounts with signed documents are
-also never purged.
+images and audit trail. Accounts with signed documents are also never purged.
 
 Once it's on, expiry deletes all of a signed document's data, and only the
 record of its hashes stays in your database. That record holds no personal
-data. Documents signed before you upgraded have no record yet, so write them
-first:
+data. Before you turn it on, check that every signed document has its record:
 
-1. Set `DOCSPRING_SIGNING_RECORD_BACKFILL_ENABLED=true`.
-2. Run `convox run command run_command deploy DATABASE_URL rake signing_records:backfill_all`.
-   It can be stopped and run again, and it carries on from what's missing.
-3. Run `rake signing_records:reconcile` the same way. It prints how many
-   completed signings have a record. Carry on when it shows zero missing.
-4. Set `DOCSPRING_SIGNING_RECORD_PURGE_ENABLED=true`.
-5. Signed documents that had already expired still hold their signing data. Run
-   `rake signing_records:purge_expired` to count them, and again with
-   `APPLY=true` to delete it.
+1. Run `run_as_deploy rake signing_records:reconcile` where your platform runs
+   one-off commands, with the same image and settings as your services. It
+   prints how many completed signings have a record.
+2. If any are missing, set `DOCSPRING_SIGNING_RECORD_BACKFILL_ENABLED=true` and
+   run `run_as_deploy rake signing_records:backfill_all`, which writes them. It
+   can be stopped and run again, and it carries on from what's missing. Run
+   `reconcile` again until it shows zero missing.
+3. Set `DOCSPRING_SIGNING_RECORD_PURGE_ENABLED=true`.
+4. Run `run_as_deploy rake signing_records:purge_expired` to count the signed
+   documents that expired while the setting was off and still hold their
+   signing data, and again with `APPLY=true` to delete it.
 
 DocSpring Enterprise has no public page for checking a PDF against these
 records. They are in the `signing_records` table of your database.
@@ -106,12 +95,3 @@ unused accounts only when `DOCSPRING_ACCOUNT_PURGES_ENABLED`,
 To keep one account's data whatever the settings say, turn on the
 `hold_data_purges` feature for it at `/flipper` on your admin domain (as an admin
 with the owner or developer role).
-
-## Data that older versions kept
-
-Before this release, a submission that expired kept some of its details in the
-database: its metadata, the submitter's IP address and location, and the copies
-of its data in audit rows and in webhook and API logs. Expiry now clears those
-too. To clear them from submissions that expired before you upgraded, run
-`rake submissions:clear_expired_data`, which counts them, and then again with
-`APPLY=true`.
