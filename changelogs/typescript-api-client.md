@@ -14,6 +14,18 @@ New versions of the DocSpring TypeScript API client. To install it, see
 
 ## Changelog
 
+### 4.8.0
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
+
+- New: the PDF tools, which run on files you send, with no template. `split_pdf`, `extract_pages`,
+  `rotate_pages`, `encrypt_pdf`, `decrypt_pdf`, `watermark_pdf`, `add_page_numbers`, `compress_pdf`, `flatten_pdf`,
+  `pdf_to_images`, `images_to_pdf` and `pdf_to_text` each start a job on a PDF (or images) you give as a URL, an upload,
+  base64 or a file already in DocSpring. `html_to_pdf` and `markdown_to_pdf` convert HTML or Markdown you send to a PDF.
+  Each returns a job with links to the files it made: `get_job` reads it again, `list_jobs` lists your jobs and
+  `delete_job` deletes one and its files. See [PDF Tools API](https://docspring.com/docs/api-guide/pdf-tools/).
+- New: `Template` has `page_list`, a PDF template's pages in the order its generated PDFs have them (`TemplatePageList`: `source_pages`, the `pages` in order, and the `blank_pages` added), which update_template takes too. Null puts the PDF's pages back in order. Fields' `page` numbers and get_template_page_images follow it, and a blank page's `PageImage` has a null `download_url`.
+
 ### 4.7.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Nov 18, 2026</div>

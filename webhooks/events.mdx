@@ -75,6 +75,21 @@ default. Add them to an existing webhook on the **Webhooks** page.
 Combined submissions that wait for credits work the same way: no event when they
 start waiting, and `combined_submission.failed` if they expire or are discarded.
 
+## Jobs
+
+The [PDF tools](/docs/api-guide/pdf-tools/) run as jobs. Their events have the same
+names in every webhook version, and their data is the job as API v2 returns it.
+
+| Event           | Description                                              |                                        |
+| --------------- | -------------------------------------------------------- | -------------------------------------- |
+| `job.processed` | When a job finishes and its files are ready              | <Badge text="Default" variant="tip" /> |
+| `job.failed`    | When a job fails, with the reason in its `error_message` | <Badge text="Default" variant="tip" /> |
+| `job.expired`   | When a job expires and its files are deleted             |                                        |
+
+New webhooks get `job.processed` and `job.failed` by default. Add them to an existing
+webhook on the **Webhooks** page. A `job.expired` payload is sent after expiry has
+cleared the job's files and `metadata`.
+
 ## Submission Batches
 
 | Event                        | Description                                              |                                        |

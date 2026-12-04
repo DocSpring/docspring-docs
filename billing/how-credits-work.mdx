@@ -6,9 +6,10 @@ sidebar:
 ---
 
 Credits are consumed when DocSpring processes **live**
-submissions or combines PDFs. Watermarked test submissions and preview PDFs
-are free. Combined PDFs have no test mode: combining consumes credits even with
-a test API token or watermarked source PDFs.
+submissions, combines PDFs or runs a [PDF tool](/docs/api-guide/pdf-tools/).
+Watermarked test submissions and preview PDFs are free. Combined PDFs and PDF
+tool jobs have no test mode: they consume credits even with a test API token or
+watermarked source PDFs.
 
 ## What a job costs
 
@@ -23,8 +24,12 @@ Each PDF is measured in **units**. One unit covers up to:
 
 A PDF's size is the **highest** of these, rounded up (not the sum), and at
 least 1 unit, so most PDFs are 1 unit. Size is measured in MiB (1,048,576
-bytes). Template size applies to PDF-template submissions. Processing time and
-template size count where they're measured; memory isn't charged.
+bytes). Template size applies to PDF-template submissions, and the size of its input
+files to a PDF tool job. Processing time and
+template size count where they're measured; memory isn't charged. For an HTML
+template, a page design and an HTML or Markdown to PDF job, the processing
+time is how long the renderer worked on the document, and never the time it
+waited to start.
 
 Each kind of document costs a number of credits per unit:
 
@@ -35,6 +40,8 @@ Each kind of document costs a number of credits per unit:
 | [PDF from a page design](/docs/page-designer/overview/) | 4                |
 | [Word document](/docs/word-templates/overview/)         | 20               |
 | Combined PDF                                            | 4                |
+| PDF tool job (split, watermark, page images...)         | 1                |
+| HTML or Markdown to PDF job (no template)               | 1                |
 
 A Word template submission costs the same whichever files it makes: a Word
 document, an OpenDocument file, a PDF, or any of them (API v2's
@@ -94,6 +101,7 @@ setup by day and by template.
 | A 30-page Word document and its PDF     | 20      |
 | A 3-page filled PDF form with 2 signers | 140     |
 | Combining 12 one-page PDFs              | 56      |
+| Splitting a 30-page PDF                 | 3       |
 
 Combining 12 one-page PDFs costs 48 credits for the source PDFs plus 8 credits
 for the 12-page combined PDF (2 units). What a credit costs depends on your plan
@@ -111,6 +119,11 @@ becomes available. After that, storage costs the greater of:
 A submission counts as one document whichever formats it keeps: a Word
 template's Word document, OpenDocument file and PDF count once, and their sizes
 add up.
+
+A [PDF tool job](/docs/api-guide/pdf-tools/) counts as one document too, however
+many files it made: a PDF split into 40 files counts once, and their sizes add
+up. Storage starts when the job finishes, and a job that expires within 30 days
+has no storage charge.
 
 Both components are prorated for the time documents are stored during the UTC
 calendar month. We take the higher component, then round up **once for your
@@ -130,7 +143,7 @@ Retaining 1,000 documents totalling 500 MiB for half a month costs 10 credits.
 Documents expired within their first 30 days have no storage charge.
 
 The same rates and included period apply on **every plan, including Developer**.
-Generated documents and combined PDFs are measured as separate retained files. A
+Generated documents, combined PDFs and PDF tool jobs are measured as separate retained files. A
 combined PDF's source submissions count separately while you keep them. Normal
 watermarked test submissions, previews, templates and temporary processing files
 have no storage charge. Combining has no test mode, so retaining a combined PDF

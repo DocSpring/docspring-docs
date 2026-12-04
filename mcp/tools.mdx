@@ -8,10 +8,14 @@ import McpToolTable from "@components/McpToolTable.astro";
 An assistant connected to [DocSpring's MCP server](/docs/mcp/) sees the tools that its access allows. You choose the
 access when you sign in: **Read only**, **Read and write** or **Full access**.
 
-Tools that make PDFs or set up templates wait until DocSpring has finished, like the
-[synchronous API](/docs/api-guide/synchronous-requests/). When that takes longer than about 50 seconds, the tool
-returns the record's ID with the state `processing`, and the assistant checks it again with `get_submission` or
-`get_template`.
+Tools that make PDFs, set up templates or run [PDF tools](/docs/api-guide/pdf-tools/) wait until DocSpring has
+finished, like the [synchronous API](/docs/api-guide/synchronous-requests/). When that takes longer than about 50
+seconds, the tool returns the record's ID with the state `processing`, and the assistant checks it again with
+`get_submission`, `get_template` or `get_job`.
+
+The PDF tools take a file from a link, a submission, another job, or a file on the assistant's computer: the
+assistant uploads it with `create_pdf_upload`, then passes it to the tool. `pdf_to_text` returns the text as well as
+a link to the file.
 
 ## Read only
 

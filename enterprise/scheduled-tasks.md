@@ -39,6 +39,8 @@ error at the end if any step failed, so your platform's alerts for failed jobs w
 - Recounts each account's processed submissions and the admin dashboard's statistics.
 - Deletes expired OAuth codes and tokens, and refreshes Google Drive and Box connections before their tokens expire.
 - Removes failed background jobs over 60 days old, and PgHero statistics it no longer needs.
+- Fails PDF tools jobs that have waited for hours without running, so they stop counting toward the account's limit
+  of waiting jobs.
 
 **Weekly:** nothing yet. Schedule it anyway, so a release can use it.
 

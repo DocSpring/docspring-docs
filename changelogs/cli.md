@@ -13,6 +13,19 @@ New versions of the DocSpring CLI. To install it, see [DocSpring CLI](/docs/cli/
 
 ## Changelog
 
+### 1.2.0
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
+
+- New: `docspring jobs`, the PDF tools, which run on files you send, with no template. `jobs split-pdf`,
+  `extract-pages`, `rotate-pages`, `encrypt-pdf`, `decrypt-pdf`, `watermark-pdf`, `add-page-numbers`, `compress-pdf`,
+  `flatten-pdf`, `pdf-to-images`, `images-to-pdf` and `pdf-to-text` each start a job on a PDF (or images).
+  `jobs html-to-pdf` and `jobs markdown-to-pdf` convert HTML or Markdown to a PDF. `jobs get` reads a job and the links
+  to its files, `jobs list` lists your jobs and `jobs delete` deletes one and its files. See
+  [PDF Tools API](https://docspring.com/docs/api-guide/pdf-tools/).
+- `docspring support watch` waits on when reading the ticket fails after it changes (the API was being deployed, or the
+  connection dropped), and reads it again, as it does when the ticket's watch URL fails. Before, the command ended.
+
 ### 1.1.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Nov 18, 2026</div>

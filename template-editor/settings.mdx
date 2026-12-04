@@ -43,7 +43,7 @@ _On the Account page's Data retention tab._ Three settings decide how long the a
 
 - **Submissions**: submissions without signature requests, from templates that don't override the account (through the API or your forms) and from form library fills. New accounts start at 30 days.
 - **Signed documents**: submissions with signature requests, from templates that don't override the account. New accounts keep them until you delete them.
-- **PDF tools**: the PDFs you combine with the API, unless the request sets `expires_in`. New accounts start at 1 day.
+- **PDF tools**: the PDFs you combine with the API and the files the [PDF tools'](/docs/api-guide/pdf-tools/) jobs make, unless the request sets `expires_in`. New accounts start at 1 day.
 
 Accounts created before these settings were added have all three off, so they keep their live submissions until they're deleted. Test submissions are deleted after 30 days on every account. The exception is an account whose **Template defaults** expired new templates' submissions: its **Submissions** and **Signed documents** settings have that length, so its new templates still expire as they did.
 
@@ -51,13 +51,13 @@ The tab also says how many templates set their own expiry. New templates follow 
 
 ### Changing an expiry setting
 
-Changing one of the account's expiry settings, or a template's, applies to the submissions and combined PDFs you already store, not only to new ones:
+Changing one of the account's expiry settings, or a template's, applies to the submissions, combined PDFs and jobs you already store, not only to new ones:
 
 - **Turning expiry on, or shortening it**, deletes what's already older than the new setting. About a minute after the change, we email the account's owner and whoever made the change, with how many are that old and when they'll be deleted: 24 hours after the email, oldest first. To keep them, change the setting back before then. If nothing is that old yet, there's no email, and the new setting applies as each one reaches that age.
 - Each save sends one email, even when it changes the expiry of a template's submissions both with and without signature requests.
 - On the Account page, saving a change that deletes older data asks first, with the count. The template editor saves as you go, so it shows a notice with the date instead.
 - **Turning expiry off, or lengthening it**, applies at once: what you store is kept for the new length, or until you delete it.
-- Submissions and combined PDFs created with their own `expires_in`, and ones still waiting for signatures or credits, keep their own expiry.
+- Submissions, combined PDFs and jobs created with their own `expires_in`, and ones still waiting for signatures or credits, keep their own expiry.
 
 ## Allow Additional Properties
 

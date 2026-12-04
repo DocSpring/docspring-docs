@@ -71,6 +71,21 @@ The text that doesn't fit a submission's fields, returned as
 [`truncated_text`](/docs/api-guide/generate-pdfs/handle-truncated-text/), can be
 up to 2 MB as JSON. A submission with more fails with an error.
 
+## PDF tools
+
+| Value                                                  | Limit                                        |
+| ------------------------------------------------------ | -------------------------------------------- |
+| A `url` or `upload` input                              | 100 MB                                       |
+| An HTML or Markdown document, in the request or a file | 10 MB                                        |
+| A `base64` input                                       | 7 MB once decoded                            |
+| `inputs` of `images_to_pdf`                            | 100 images                                   |
+| Files a job makes (a split, or images of pages)        | 100                                          |
+| `metadata` of a job                                    | 64 KB as JSON, 50 keys, nested 5 levels deep |
+| A page selection (`pages`, or one of a split's ranges) | 1,000 characters                             |
+| Jobs waiting to run in an account                      | 100                                          |
+| The time a tool runs                                   | 5 minutes                                    |
+| The time an HTML or Markdown conversion runs           | 45 seconds (Standard), 90 seconds (Chromium) |
+
 ## Webhooks, folders and API tokens
 
 | Value           | Limit                     |

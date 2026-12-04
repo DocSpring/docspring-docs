@@ -82,6 +82,11 @@ Key points for your integration:
   resumes automatically after you add credits. Combined jobs
   have no test mode and consume credits even with a test API token or
   watermarked source PDFs.
+- [PDF tool jobs](/docs/api-guide/pdf-tools/) don't wait for credits. A job needs
+  1 credit to start: when your balance can't cover it, the request returns
+  `402` and no job is created. A job whose charge the balance can't cover when
+  it runs fails with an `error_message`. Add credits, then send the request
+  again.
 - A submission can also enter `insufficient_credits` after being accepted, if
   the balance runs out while it's in the queue. If you poll for results,
   handle this state alongside `processed` and the failure states such as `error`.

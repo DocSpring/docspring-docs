@@ -666,6 +666,13 @@ How HTML templates on the Chromium engine are rendered to PDFs. `inline` renders
 - Values: `inline`, `lambda`
 - Formerly: `HTML_TO_PDF_RENDERER`
 
+### DOCSPRING_PDF_TOOLS_CONCURRENCY
+
+How many PDF tools jobs (splitting, converting, watermarking and the rest, and HTML and Markdown to PDF) each worker runs at once. On your own servers the tools run in the worker, and a job can use a few hundred megabytes of memory, so lower it on small workers.
+
+- Type: whole number
+- Default: `4`
+
 ### DOCSPRING_PDF_URL_EXPIRATION_TIME
 
 How long, in seconds, PDF download URLs stay valid: from 60 to 604800 (7 days). DocSpring uses the nearest limit for a value outside that range.

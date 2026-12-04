@@ -18,6 +18,22 @@ clients are listed in each client's own changelog.
 
 ## Changelog
 
+### PDF tools, and HTML and Markdown to PDF
+
+- API v2 has jobs: each [PDF tool](/docs/api-guide/pdf-tools/) has an endpoint, `POST /api/v2/jobs/<tool>`, that
+  reads a PDF you send and returns a job (`job_...`) with the files it made. The tools are `split_pdf`,
+  `extract_pages`, `rotate_pages`, `encrypt_pdf`, `decrypt_pdf`, `watermark_pdf`, `add_page_numbers`, `compress_pdf`,
+  `flatten_pdf`, `pdf_to_images`, `images_to_pdf` and `pdf_to_text`.
+- `POST /api/v2/jobs/html_to_pdf` and `POST /api/v2/jobs/markdown_to_pdf` convert HTML or Markdown to a PDF without
+  a template. `html_to_pdf` takes `engine`, `standard` (the default) or `chromium`.
+- `GET /api/v2/jobs` lists jobs, `GET /api/v2/jobs/{job_id}` returns one, and `DELETE /api/v2/jobs/{job_id}` deletes
+  its files.
+- New webhook events: `job.processed` and `job.failed`, which new webhooks get by default, and `job.expired`. See
+  [Webhook events](/docs/webhooks/events/).
+- An account can have 100 jobs waiting to run. Another one is a `429` `rate_limited` response with a `Retry-After`
+  header.
+- A job uses 1 credit per unit, and jobs have no test mode. See [Credits](/docs/api-guide/pdf-tools/#credits).
+
 ### Signature requests for every template type
 
 - HTML templates, Word templates and page designs can have signature requests. See [how they
