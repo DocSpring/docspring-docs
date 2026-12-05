@@ -320,3 +320,15 @@ This processing change applies to every account:
   `error` and stays there, with a message saying what happened. Before, it
   moved to `error` and could still be retried and reach `processed` hours or
   days later.
+  This date field change applies to every account too:
+
+- On a PDF template, a date field's value that isn't a real date makes the
+  submission invalid (`invalid_data`), with an error for the field: a day its
+  month doesn't have (`2024-02-30`), a month, day or time out of range, or a
+  weekday or time with no date. These printed another date (`2024-02-30` as
+  March 1) or nothing. A field whose format prints only a time (like `%H:%M`)
+  still takes a time such as `10:30`, and the template's JSON schema now gives
+  it the `time` format instead of `date`. HTML templates aren't affected.
+- In API v1 only, a date field's value with a two-digit year is saved with
+  four digits on a PDF template, so `05/07/24` becomes `05/07/2024`, where it
+  printed the year 5. A year below 50 is in the 2000s, and from 50 in the 1900s.

@@ -367,6 +367,8 @@ New versions of the DocSpring Java API client. To install it, see
 - Java: `createPdfTemplate` (multipart) takes the new `detect_fields`, `field_source`, `field_naming`, `field_logic`
   and `ai_field_naming_language` form fields as its last five arguments, so existing calls need five more arguments
   (`null` to leave them out).
+- Templates: `alignment` can be `justify`, in a template's `defaults` and in `add_fields`: each line of a text
+  field's paragraphs stretches to the width of the field, except the last.
 
 ### 3.3.0
 

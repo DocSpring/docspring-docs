@@ -379,6 +379,8 @@ New versions of the DocSpring Python API client. To install it, see
   going on each page: its image, its fields and AI naming) and `field_logic_status` (the AI logic step that runs once
   every page's fields are done, and can still rename fields and add rules). Field setup is finished when
   `document.state` is `processed` and `field_logic_status` isn't `pending` or `processing`.
+- Templates: `alignment` can be `justify`, in a template's `defaults` and in `add_fields`: each line of a text
+  field's paragraphs stretches to the width of the field, except the last.
 
 ### 3.3.0
 

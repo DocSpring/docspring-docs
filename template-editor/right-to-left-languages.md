@@ -9,7 +9,7 @@ DocSpring supports right-to-left languages such as Arabic and Hebrew.
 
 ## String Order
 
-When submitting data that contains Hebrew, Arabic, or other right-to-left text, please provide the strings in **logical order**. DocSpring will automatically detect and convert the text to **visual order** (right-to-left) when rendering it on the PDF. We will also embed a TTF font (Arial) for any fields that contain Hebrew or Arabic text.
+When submitting data that contains Hebrew, Arabic, or other right-to-left text, please provide the strings in **logical order**. DocSpring will automatically detect and convert the text to **visual order** (right-to-left) when rendering it on the PDF, and embeds a font that has the field's characters.
 
 ### What is Logical Order?
 
@@ -37,38 +37,18 @@ When sending Hebrew or Arabic text to DocSpring's API, submit it in the same cha
 
 The text should be encoded in UTF-8 and sent in logical order (the order in which characters are stored in memory). DocSpring will automatically apply the Unicode Bidirectional Algorithm to render the text correctly as right-to-left on the PDF.
 
-### Common Issues with Mixed LTR/RTL Text
+### Mixed Latin and Right-to-Left Text
 
-When mixing Latin text with Hebrew or Arabic, certain combinations can produce unexpected results due to how the Unicode Bidirectional Algorithm handles neutral characters (like punctuation and spaces). This is not a bug but rather the specified behavior according to the [Unicode Bidirectional Algorithm (UAX #9)](https://www.unicode.org/reports/tr9/).
+DocSpring orders mixed text with the [Unicode Bidirectional Algorithm (UAX #9)](https://www.unicode.org/reports/tr9/). Inside a Hebrew or Arabic sentence, a Latin phrase with digits or punctuation (like "S&P 500" or "DocSpring 2026") can be split up and reordered.
 
-#### Example: "S&P500" in RTL Context
-
-A common issue occurs with text like "S&P500" when placed in an RTL paragraph. The ampersand (&) and any following spaces are neutral characters. In an RTL context, they resolve toward the Hebrew/Arabic text on their right, causing the number block to be pulled in front of the Latin letters, resulting in "P500&S".
-
-This issue is documented in [Section 6.4: Separating Punctuation Marks](https://www.unicode.org/reports/tr9/#Separators) of the Unicode specification.
+To keep a phrase in order, wrap it in a Left-to-Right Isolate (`LRI`, `U+2066`) and a Pop Directional Isolate (`PDI`, `U+2069`): `"\u2066S&P 500\u2069"`.
 
 :::note
-All major text rendering engines (ICU, FriBidi, Pango, HarfBuzz) implement this behavior consistently. The output you see follows the Unicode specification.
+DocSpring removes these directional characters (`U+2066` to `U+2069`, `U+202A` to `U+202E`, `U+200E`, `U+200F`) after ordering the text, since they can show as boxes in some PDF viewers.
 :::
 
-#### Solutions
-
-To prevent this reordering:
-
-1. **Use directional marks**: Insert a Left-to-Right Mark (`LRM`, `U+200E`) or Right-to-Left Mark (`RLM`, `U+200F`) to control text direction:
-   - Instead of: `"S&P500"`
-   - Use: `"S&P\u200E500"` (`LRM` after &)
-
-2. **Use directional isolates**: Wrap Latin text in Left-to-Right Isolate (`LRI`, `U+2066`) and Pop Directional Isolate (`PDI`, `U+2069`) characters:
-   - Instead of: `"S&P500"`
-   - Use: `"\u2066S&P500\u2069"` (`LRI` + text + `PDI`)
-
-3. **Pre-compensate for the reordering**: If directional marks aren't a viable solution, you can work around the issue by submitting the text in a way that anticipates the reordering:
-   - `"P&S 500"` will render as "S&P 500" after reordering
-   - `"P500&S"` will render as "S&P500" after reordering
-
-:::note
-DocSpring automatically strips directional control characters (`U+2066`, `U+2069`, `U+200E`, `U+200F`) after applying the bidirectional algorithm, since these characters can render as boxes or strange characters in some PDF viewers. This means you can safely use these characters to control text direction without worrying about them appearing in the final PDF.
+:::caution
+An earlier version of this page suggested sending text reversed ("500 P&S" to print "S&P 500"). Please don't: it relied on a bug in how DocSpring ordered digits after Latin words, and reversed text prints reversed once that's fixed. Send the text as you would type it, with the Latin phrase wrapped in isolates as shown above, which prints in order either way.
 :::
 
 ---
