@@ -14,6 +14,18 @@ New versions of the DocSpring JavaScript API client. To install it, see
 
 ## Changelog
 
+### 4.9.0
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
+
+- Fixed: calls wait for the API's answer. They gave up after 60 seconds, but the synchronous API waits up to 95
+  seconds for a PDF, then answers with a 504 that has the submission's ID, so a slow PDF looked like a failed call
+  though DocSpring had made it, and sending the call again made another. Pass `timeout` (in milliseconds) to the
+  `Client` constructor to give up sooner: `new DocSpring.Client({ timeout: 120000 })`. The constructor ignored it before.
+- Fixed: a rejected call is a `DocSpring.ApiError`, an `Error` whose `message` has the API's error code and message.
+  It was a plain object with no message, and with nothing but `error` when the request didn't complete. It keeps
+  `status`, `statusText`, `body`, `response` and `error`.
+
 ### 4.8.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>

@@ -14,6 +14,14 @@ New versions of the DocSpring C# API client. To install it, see
 
 ## Changelog
 
+### 4.8.1
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
+
+- Fixed: a client from `DocSpring.Sdk.NewClient` or `NewClientFromEnv` waits for the API's answer. It gave up after
+  100 seconds, `HttpClient`'s default, before an Enterprise install's synchronous API answers a slow PDF (it waits up
+  to 300 seconds by default, then answers with the pending submission).
+
 ### 4.8.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
