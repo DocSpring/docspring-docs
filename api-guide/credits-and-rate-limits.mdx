@@ -136,10 +136,9 @@ payment returns `403 Forbidden` before anything is created:
 
 Unlike `402`, nothing is queued: upgrade the plan (or buy a credit pack), then send the request again.
 
-Setting a template's `slack_webhook_url` (or, in API v1, its legacy
-`webhook_url`) to a new URL that would go over the limit on active integrations
-is a `422` validation error instead, with the same message in its details. The
-template editor shows it the same way.
+Setting a template's legacy `webhook_url` (API v1) to a new URL that would go
+over the limit on active integrations is a `422` validation error instead, with
+the same message in its details. The template editor shows it the same way.
 
 Only accounts on a plan purchased before prepaid credits can be suspended. A
 suspended account gets the same `403` with `"code": "account_suspended"` when it

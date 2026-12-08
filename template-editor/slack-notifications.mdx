@@ -1,0 +1,152 @@
+---
+title: Slack Notifications
+description: Post to a Slack channel when a submission fails, a document is generated or someone signs, with your own message for each event
+sidebar:
+  order: 11
+---
+
+import LinkCard from "@components/LinkCard.astro";
+
+A Slack notification posts a message to one Slack channel when something happens to a submission: it fails, its
+document is generated, or one of its signers opens, signs or declines their signature request. Each notification
+chooses its events, so you can send failures to an errors channel and signing activity to the team that follows it.
+
+Add a Slack notification to your account, for [every template or the templates and folders you choose](#adding-a-slack-notification),
+or to [one template](#one-templates-slack-notifications).
+
+Slack notifications are on every plan. On the free Developer plan, each channel is one of the account's 3
+[active integrations](/docs/billing/#plans): several notifications that post to the same channel count once.
+
+## Adding a Slack notification
+
+Open **Integrations** in the sidebar, click **Set up Slack notifications** on the **Slack** card, then **Add Slack
+notification**.
+
+- **Channel**: click **Add to Slack**, choose the channel in Slack and allow it. Slack sends you back to DocSpring with
+  the channel chosen. You can also paste a webhook URL instead (see [Webhook URLs](#webhook-urls)). DocSpring
+  Enterprise has no **Add to Slack** button: paste a webhook URL.
+- **Events**: what it posts, at least one of the [events below](#events).
+- **Custom message**: your own text for an event, with [variables](#messages-and-variables). Leave it blank for the
+  event's default message.
+- **Include links**: adds links under each message to the submission's page and, once its files are generated, to its
+  PDF, Word document and OpenDocument file.
+- **Submissions**: live submissions, test submissions, or both. Choose test or both while you build an integration, to
+  see your test submissions' failures.
+- **Posts for**: every template, or the templates and folders you choose. A folder includes the templates in the
+  folders inside it.
+- **Name**: optional, shown in DocSpring's lists.
+
+To post to another channel, add another notification. **Send a test** posts a test message to the channel, saying who
+sent it and which events the notification posts.
+
+## Events
+
+| Event                                      | When it posts                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| A document is generated                    | A submission has been processed and its PDF or Word document is ready        |
+| A submission fails                         | A submission couldn't be processed. The message has the error its page shows |
+| A signer declines, and the submission ends | A signer declined, so the submission's document won't be generated           |
+| A signature request is sent                | A [signature request](/docs/api-guide/create-signature-requests/) is sent    |
+| A signer opens their signature request     | A signer opens their signing page                                            |
+| A signer signs                             | A signer completes their signature request                                   |
+| A signer declines                          | A signer declines their signature request                                    |
+| A signer's email bounces                   | The email DocSpring sent a signer bounced                                    |
+
+These are the same events that [webhooks](/docs/webhooks/overview/) send, and a notification posts whenever a webhook
+for the event would be sent. Combined PDFs don't post.
+
+## Messages and variables
+
+A custom message is Slack's own formatting (`*bold*`, `_italic_`, `<https://example.com|a link>`) with variables in
+double braces:
+
+| Variable                    | What it prints                                                                |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `{{ template.name }}`       | The template's name                                                           |
+| `{{ template.url }}`        | The template's page in DocSpring                                              |
+| `{{ template.id }}`         | The template's ID                                                             |
+| `{{ submission.id }}`       | The submission's ID                                                           |
+| `{{ submission.url }}`      | The submission's page in DocSpring                                            |
+| `{{ submission.document }}` | What the submission makes: "PDF", "Word document" or "OpenDocument file"      |
+| `{{ submission.error }}`    | Why the submission failed, as its page says                                   |
+| `{{ signer.name }}`         | The signer's name, for a signature request's events                           |
+| `{{ signer.email }}`        | The signer's email address                                                    |
+| `{{ signer.description }}`  | The signer's name and email address, such as "Ada Lovelace (ada@example.com)" |
+| `{{ data.FIELD }}`          | A field's value in the submission, such as `{{ data.tenant_name }}`           |
+| `{{ metadata.KEY }}`        | A value in the submission's metadata                                          |
+| `{{ account.name }}`        | Your account's name                                                           |
+| `{{ event.name }}`          | The event's name, such as `submission.failed`                                 |
+
+For example, for **A submission fails**:
+
+```
+:rotating_light: *{{ template.name }}* failed for {{ data.tenant_name }}
+{{ submission.error }}
+<{{ submission.url }}|Open the submission>
+```
+
+Every value a variable prints is shown as plain text: what someone typed into a form can't mention a channel or add a
+link. Messages that print fields' values put those values in your Slack workspace, so leave them out for templates
+whose data shouldn't be there.
+
+## One template's Slack notifications
+
+In the template editor, click **Settings** and open the **Slack** tab. It lists your account's notifications that
+post for the template, then the template's own.
+
+- **Add Slack notification** adds one for this template only, with its own channel and events.
+- For one of your account's notifications, the template can turn it off, or change its events, messages, links and
+  which submissions post, for this template only. The others keep following the account's notification. Its channel
+  changes on the Integrations page.
+
+Slack notifications belong to the template's draft and take effect when you save them. Publishing a version doesn't
+change them.
+
+## Webhook URLs
+
+Instead of **Add to Slack**, a notification can post to a webhook URL you paste:
+
+- A Slack incoming webhook from your own Slack app
+  ([Slack's guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)). Messages show your
+  app's name and icon.
+- Any service that accepts Slack's messages, such as Mattermost, Rocket.Chat, or a Discord webhook URL with `/slack`
+  on the end.
+
+A webhook URL posts to its channel for anyone who has it, so DocSpring never shows it again once it's saved: the
+notification shows the channel, or the URL's host.
+
+## Failures and the submission page
+
+The **Integrations** tab of a submission's page lists each Slack message, with the notification that posted it, the
+event and whether Slack took it.
+
+When Slack is slow or returns an error that may pass, DocSpring tries again. When a notification's messages keep
+failing, the account owner gets an email (unless you turn off its failure emails), and again a day later. After 3 days
+of failures the notification turns itself off. It turns off straight away when Slack says the webhook no longer works:
+the channel was archived or deleted, or DocSpring's app was removed from the workspace. Choose the channel again or
+paste a new URL, then turn it back on.
+
+## The template's Slack webhook URL
+
+Before Slack notifications, each template had a **Slack webhook URL** setting that posted a message for every live
+document the template generated. Every template that had one now has a Slack notification that posts the same
+message to the same URL, one for each URL, shared by the templates that used it. You'll find them on the Slack
+notifications page.
+
+The setting itself is gone. API v1 still takes and returns a template's `slack_webhook_url`, but nothing posts to it,
+and API v2 no longer has it: create a Slack notification instead.
+
+## API
+
+Slack notifications have API endpoints, and the API clients have methods for them. Your account's are at
+`/slack_notifications`. A template's include your account's notifications that post for it, with the template's
+`customization` of each, which you change or remove with its own endpoints. The API takes a `webhook_url`: connecting
+with **Add to Slack** is done in DocSpring. A submission's `actions` include its Slack messages.
+
+An AI assistant connected to the [MCP server](/docs/mcp/) with full access can change the Slack notifications you've
+added, send a test message and delete them. It can't add one: that takes the channel's webhook URL.
+
+<LinkCard
+  title="Slack Notifications API"
+  href="/docs/api/#tag/slack-notifications"
+/>

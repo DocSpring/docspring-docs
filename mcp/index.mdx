@@ -9,7 +9,7 @@ import McpInstallButtons from "@components/McpInstallButtons.astro";
 
 DocSpring's MCP server lets an AI assistant work in your DocSpring account. It can find your templates, fill them in
 and generate PDFs and Word documents, create page designs, edit fields and publish versions, set up signature requests
-and manage folders, webhooks and email actions. It's a remote server that uses the
+and manage folders, webhooks, email actions and Slack notifications. It's a remote server that uses the
 [Model Context Protocol](https://modelcontextprotocol.io): you add its URL to your assistant and sign in to DocSpring.
 There's no API token to copy.
 
@@ -171,11 +171,11 @@ gemini mcp add --scope user --transport http docspring https://mcp.docspring.com
 When you sign in, DocSpring asks you to choose what the assistant can do. **Read and write** is selected until you
 choose another:
 
-| Access             | What the assistant can do                                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Read only**      | See your templates, folders, submissions and their PDFs, your email actions and email domains, and check data against a template                                                                    |
-| **Read and write** | Also create and edit templates and their fields, publish versions, generate PDFs, create signature requests, and add and check email domains                                                        |
-| **Full access**    | Also delete templates, versions, folders and email domains, expire submissions, create webhooks that send your submissions and other events to a URL, and create email actions that email your PDFs |
+| Access             | What the assistant can do                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Read only**      | See your templates, folders, submissions and their PDFs, your email actions, email domains and Slack notifications, and check data against a template                                                                                |
+| **Read and write** | Also create and edit templates and their fields, publish versions, generate PDFs, create signature requests, and add and check email domains                                                                                         |
+| **Full access**    | Also delete templates, versions, folders and email domains, expire submissions, create webhooks that send your submissions and other events to a URL, create email actions that email your PDFs, and change your Slack notifications |
 
 If an assistant asks for less than full access when it signs in, DocSpring lists what it asked for instead, and you
 connect it with that access or cancel.
@@ -222,7 +222,7 @@ type `/` and look for `create_template`: for a server added as `docspring`, it's
 - Text that an assistant reads, such as a PDF from the web or a submission's data, can contain instructions meant to
   make it misuse its tools. Most assistants ask before they call a tool that changes something, and the tools that
   change or remove what's already there (editing a template or its fields, renaming, moving, restoring a version,
-  changing a webhook or an email action, deleting, expiring) are marked as destructive, so clients ask you to confirm
+  changing a webhook, an email action or a Slack notification, deleting, expiring) are marked as destructive, so clients ask you to confirm
   each call. Choose **Read only** when the assistant only needs to look.
 - With full access, an assistant manages your webhooks, which send your submissions' data to a URL, and your email
   actions, which email your PDFs. It can change all of them, including the ones you set up yourself, and what it sets

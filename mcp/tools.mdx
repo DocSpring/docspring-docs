@@ -33,7 +33,7 @@ marked as destructive, so clients ask you to confirm each call. Tools that only 
 `copy_template`, aren't.
 
 Tools that can make DocSpring reach outside your account are marked as open-world: they download a link (a PDF, an image
-in your data), send to a webhook's URL, email people, or check an email domain's DNS records. The tools that change or
+in your data), send to a webhook's URL, email people, post to a Slack channel, or check an email domain's DNS records. The tools that change or
 copy a template are marked too, but only because an HTML template can link to images, fonts or stylesheets on the web,
 which DocSpring loads when it renders the template's preview. With PDF and Word templates and page designs, they don't
 load anything.
@@ -42,7 +42,7 @@ load anything.
 
 ## Full access
 
-Full access adds the tools that delete things, and the tools for webhooks and email actions.
+Full access adds the tools that delete things, and the tools for webhooks, email actions and Slack notifications.
 
 ### Delete
 
@@ -50,11 +50,17 @@ These tools can't be undone, so clients ask you to confirm each call.
 
 <McpToolTable scope="delete" />
 
-### Webhooks and email actions
+### Webhooks, email actions and Slack notifications
 
-An assistant sees and changes all of your webhooks and [email actions](/docs/template-editor/email-actions/), as you
-can in DocSpring. `send_test_email` sends only to you. The webhooks and email actions an assistant sets up stay when
-you disconnect it. Assistants never see a webhook's signing secret or its headers' values: copy the secret from the
-webhook's page in DocSpring, and add headers there.
+An assistant sees and changes all of your webhooks, [email actions](/docs/template-editor/email-actions/) and
+[Slack notifications](/docs/template-editor/slack-notifications/), as you can in DocSpring. `send_test_email` sends
+only to you, and `send_test_slack_message` posts a test message to the Slack notification's channel. The webhooks and
+email actions an assistant sets up stay when you disconnect it. Assistants never see a webhook's signing secret or its
+headers' values: copy the secret from the webhook's page in DocSpring, and add headers there.
+
+An assistant can't add a Slack notification, because that takes the channel's webhook URL, and it never sees one. Add
+it yourself in DocSpring: under **Integrations**, then **Slack**, with **Add to Slack** or a webhook URL, or in a
+template's **Webhooks** settings. The assistant can then change its events and messages, turn it off, change it for
+one template, send a test message or delete it.
 
 <McpToolTable scope="integrations" />

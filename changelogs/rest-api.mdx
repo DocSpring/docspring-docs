@@ -34,6 +34,21 @@ clients are listed in each client's own changelog.
   header.
 - A job uses 1 credit per unit, and jobs have no test mode. See [Credits](/docs/api-guide/pdf-tools/#credits).
 
+### Slack notifications
+
+- API v2 has endpoints for [Slack notifications](/docs/template-editor/slack-notifications/#api): your account's at
+  `/slack_notifications`, and a template's at `/templates/{template_id}/slack_notifications`, with the template's
+  `customization` of each of your account's notifications that post for it. Each can post a test message to its
+  channel.
+- Slack notifications replace a template's `slack_webhook_url`. Each template's URL is now one of your account's
+  Slack notifications, posting the same message for each generated document. API v2's Template no longer has
+  `slack_webhook_url` or `has_slack_webhook_url`. API v1 still takes and returns `slack_webhook_url`, but nothing posts
+  to it: create a Slack notification instead.
+- In API v2, a submission's `actions` include its Slack messages, for every event its notifications post.
+- The message for a generated document has `text` and Slack `blocks`, and no longer has `attachments`: the links to
+  the submission and its files are at the end of `text` and in a block. A server other than Slack that takes these
+  messages should read `text`.
+
 ### Signature requests for every template type
 
 - HTML templates, Word templates and page designs can have signature requests. See [how they

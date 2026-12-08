@@ -397,8 +397,10 @@ object. Set them to `1` or `true`.
   imported this way. An archive of all accounts can't be imported this way: export
   the account you need on its own.
 - `skip_webhook_settings`: keep this server's webhook settings. Templates keep
-  their webhook URL, webhook options and Slack webhook URL, API tokens keep their
-  webhook URL, and the account keeps its default webhook URL and webhook version.
+  their webhook URL and webhook options, API tokens keep their webhook URL, and
+  the account keeps its default webhook URL and webhook version. The account's
+  and its templates' Slack notifications stay as they are on this server, and
+  the archive's aren't imported.
   S3 integrations aren't webhook settings, so they are still imported.
 
 ### Fetch the state of an account migration

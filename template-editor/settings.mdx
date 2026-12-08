@@ -162,18 +162,14 @@ Configure webhooks on the [Webhooks page](https://app.docspring.com/webhooks). S
 
 Existing legacy webhook URLs on templates and API tokens (shown on the **Webhooks** tab as **Legacy webhook URL**) keep working until they are migrated to the new webhooks system.
 
-## Slack Webhook URL
+## Slack Notifications
 
-_On the Webhooks tab._ Posts a message to a Slack channel whenever this template generates a PDF. Each message links to the PDF and to its
-submission. Test PDFs and combined PDFs don't post a message.
+_On the Slack tab._ Post to a Slack channel when one of this template's submissions fails, its document is
+generated, or someone signs. The tab lists the template's own Slack notifications and your account's that post for
+it, which the template can turn off or change for itself. See [Slack Notifications](/docs/template-editor/slack-notifications/).
 
-To get a URL, create a Slack app with an incoming webhook for the channel
-([Slack's guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)), then paste the webhook URL
-into this field. Messages show your Slack app's name and icon.
-
-On the free Developer plan, each Slack webhook URL is one of the account's 2
-[active integrations](/docs/billing/#plans). Using the same URL on more
-templates doesn't count again.
+On the free Developer plan, each channel is one of the account's 3 [active integrations](/docs/billing/#plans).
+Notifications that post to the same channel count once.
 
 ## Email Actions
 

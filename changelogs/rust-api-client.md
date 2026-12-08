@@ -14,6 +14,23 @@ New versions of the DocSpring Rust API client. To install it, see
 
 ## Changelog
 
+### 4.10.0
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 8, 2026</div>
+
+- New: Slack notifications, which post to a Slack channel when a submission fails, a document is generated or someone
+  signs. `list_account_slack_notifications`, `create_account_slack_notification`, `get_account_slack_notification`,
+  `update_account_slack_notification` and `delete_account_slack_notification` manage the account's, which post for
+  every template or for the templates and folders they list. `list_slack_notifications`, `create_slack_notification`,
+  `get_slack_notification`, `update_slack_notification` and `delete_slack_notification` manage one template's, and
+  `update_slack_notification_customization` and `delete_slack_notification_customization` turn an account
+  notification off or change its settings for that template only. `send_account_slack_notification_test_message` and
+  `send_slack_notification_test_message` post a test message. A notification's webhook URL is never returned. See
+  [Slack notifications](https://docspring.com/docs/template-editor/slack-notifications/).
+- **BREAKING CHANGE**: `Template` no longer has `slack_webhook_url` or `has_slack_webhook_url`, and create_template
+  and update_template don't take `slack_webhook_url`. Slack notifications replace it: each template's URL is now one
+  of your account's Slack notifications, posting the same message.
+
 ### 4.9.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 4, 2026</div>
