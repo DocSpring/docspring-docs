@@ -316,6 +316,12 @@ Asks for an admin user's email address, password and two-factor code before a Ra
 - Type: on/off
 - Formerly: `REQUIRE_RAILS_CONSOLE_AUTH`
 
+### DOCSPRING_SSO_ALLOW_PRIVATE_ENDPOINTS
+
+Lets an account's OpenID Connect single sign-on (Account settings > Single sign-on) reach an identity provider on a private or local network, such as your own Keycloak or AD FS. Off by default, so an account's settings can't reach your internal network. The provider still needs HTTPS with a certificate your install trusts. It has no effect when `DOCSPRING_OUTBOUND_HTTP_LAMBDA_FUNCTION` is set, since those requests then leave from outside your network. It doesn't apply to the install-wide `DOCSPRING_OPENID_*` provider, which can always reach your network.
+
+- Type: on/off
+
 ### DOCSPRING_SUBMISSION_DATA_ENCRYPTION_KEY
 
 The key that encrypts submission data and other sensitive values in the database: 64 hex characters (32 bytes), e.g. from `openssl rand -hex 32`. DocSpring doesn't start without it. Never change it once there's data: values encrypted with the old key can't be read with a new one, so keep a copy somewhere safe.
