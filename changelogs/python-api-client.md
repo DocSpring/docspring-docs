@@ -14,6 +14,15 @@ New versions of the DocSpring Python API client. To install it, see
 
 ## Changelog
 
+### 4.9.1
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 10, 2026</div>
+
+- Fix: a `Field`'s `shape_border_color` can be null. A shape whose border was cleared in the template editor, which is
+  drawn with no border, was listed with the default blue border color (`4A90E2`). update_template_fields,
+  add_template_fields and a submission's field_overrides (create_submission, create_submission_batch) take null to
+  clear it.
+
 ### 4.9.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">Released on Dec 8, 2026</div>
