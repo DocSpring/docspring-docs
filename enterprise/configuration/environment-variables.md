@@ -726,10 +726,10 @@ Makes API requests that generate PDFs wait until the PDFs are ready before respo
 
 ### DOCSPRING_SYNCHRONOUS_TIMEOUT_LIMIT
 
-How long, in seconds, a request waits for its PDF when `DOCSPRING_SYNCHRONOUS_API` is on. Web requests then get at least this plus 30 seconds before `REQUEST_TIMEOUT` stops them.
+How long, in seconds, a request waits for its PDF when `DOCSPRING_SYNCHRONOUS_API` is on. Web requests then get at least this plus 30 seconds before `REQUEST_TIMEOUT` stops them. Keep it under 300: Node's `fetch`, which our TypeScript client library uses, gives up after 300 seconds without an answer.
 
 - Type: whole number
-- Default: `300`
+- Default: `290`
 - Formerly: `SYNCHRONOUS_TIMEOUT_LIMIT`
 
 ## Branding and customization
