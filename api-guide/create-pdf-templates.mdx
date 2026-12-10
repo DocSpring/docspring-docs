@@ -71,6 +71,10 @@ response is the template with its PDF (shortened here):
 Keep the `id`: the next steps use it. If the PDF has fillable form fields, the template
 already has a field for each one. Their `acroform_name` is the name of the form field.
 
+A PDF holding a dynamic XFA form (one that shows ["Please wait..."](/docs/xfa-forms/please-wait-message/) in most viewers
+other than Adobe Acrobat) makes an [XFA Form](/docs/xfa-forms/overview/) instead, with
+`template_type` `xfa_form`: a PDF template can't fill it.
+
 The template is ready to use when `ready` is `true`. Until then, `document.state` says
 where it is:
 

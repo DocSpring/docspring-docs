@@ -24,8 +24,8 @@ Each PDF is measured in **units**. One unit covers up to:
 
 A PDF's size is the **highest** of these, rounded up (not the sum), and at
 least 1 unit, so most PDFs are 1 unit. Size is measured in MiB (1,048,576
-bytes). Template size applies to PDF-template submissions, and the size of its input
-files to a PDF tool job. Processing time and
+bytes). Template size applies to submissions to PDF templates and XFA Forms, and the size
+of its input files to a PDF tool job. Processing time and
 template size count where they're measured; memory isn't charged. For an HTML
 template, a page design, a Word template's PDF and an HTML or Markdown to PDF
 job, the processing time is how long the renderer worked on the document, and
@@ -38,6 +38,7 @@ Each kind of document costs a number of credits per unit:
 | Filled PDF form (a submission to a PDF template)        | 20               |
 | PDF from an HTML template                               | 4                |
 | [PDF from a page design](/docs/page-designer/overview/) | 4                |
+| [Filled XFA Form](/docs/xfa-forms/overview/)            | 20               |
 | [Word document](/docs/word-templates/overview/)         | 20               |
 | Combined PDF                                            | 4                |
 | PDF tool job (split, watermark, page images...)         | 1                |
@@ -82,6 +83,8 @@ per page, in dollars:
   fails. Each run counts its pages, including a run that suggests changes for
   you to review; applying the changes you've reviewed is free.
 - Each time AI suggests sections for a web form, it counts as one page.
+- Naming an [XFA Form](/docs/xfa-forms/overview/)'s fields counts each page
+  with fields, as the form shows it with all of its sections.
 - AI names the fields on the pages your free pages and credits pay for. The
   fields on the other pages keep plain names, and the template editor says
   which pages they're on.

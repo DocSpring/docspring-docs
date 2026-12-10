@@ -1,0 +1,153 @@
+---
+title: XFA Forms
+description: Fill XFA forms, such as government forms made with Adobe LiveCycle or AEM Designer, the way Adobe Acrobat Reader fills them
+sidebar:
+  order: 1
+  label: Overview
+---
+
+import LinkCard from "@components/LinkCard.astro";
+
+An XFA form is a PDF form made with Adobe LiveCycle Designer or AEM Forms Designer. The form is described in XML inside
+the PDF, with its own scripts, calculations and rules. Many government forms are XFA forms, such as the IMM forms from
+Immigration, Refugees and Citizenship Canada (IRCC) and some USCIS forms. In most PDF viewers other than Adobe Acrobat
+and Acrobat Reader, a dynamic XFA form shows a page that says
+["Please wait..."](/docs/xfa-forms/please-wait-message/) instead of the form.
+
+An XFA Form is a DocSpring template for one of these PDFs. DocSpring fills it the way Acrobat Reader does: the form's
+own scripts run as each answer goes in, its calculations fill in what they calculate, and its own rules check the
+answers. A live submission returns the filled form itself, which is still a working XFA form that opens in Acrobat
+Reader with your answers in it.
+
+## Create an XFA Form
+
+Click **Create Template** and drop the PDF on the upload area. When the PDF has an XFA form in it, DocSpring makes an XFA
+Form, with a field for each answer the form takes. Both kinds of XFA form work: dynamic forms, whose pages follow the
+answers, and static forms, whose pages are fixed.
+
+With API v2, send the PDF to POST /templates/upload, or create the template with POST /templates and a `cache_id`,
+`document_url` or `document_base64`, as for a [PDF template](/docs/api-guide/create-pdf-templates/):
+
+- A dynamic XFA form always makes an XFA Form, whatever `template_type` the request gives: a PDF template can't fill a
+  form whose pages the form draws.
+- A static XFA form makes an XFA Form when you create it with POST /templates and set `template_type` to `xfa_form`.
+  Otherwise, and always with POST /templates/upload, it makes a PDF template, which fills the fields the PDF draws
+  itself and ignores the XFA form.
+
+The template's `template_type` says which it made (for a `document_url`, once DocSpring has downloaded the PDF). With
+`xfa_form`, a PDF that doesn't have an XFA form in it gets the `document.state` `not_xfa_form`, and one whose XFA form is
+incomplete or damaged gets `unreadable_xfa_form`: create a PDF template from it instead.
+
+<LinkCard
+  title="API Reference: Create a Template"
+  href="/docs/api/#tag/templates/post/templates"
+  description="Create an XFA Form with template_type xfa_form, from a cache_id, a document_url or base64"
+/>
+
+## Make a PDF template from an XFA Form
+
+Some PDFs have a static XFA form over form fields that the PDF draws itself, and use the XFA form only for something
+small, such as a barcode. A PDF template fills those fields and leaves the XFA form out. To make one, open the XFA Form's
+**Settings** and click **Make a PDF template from this PDF**. DocSpring makes a new PDF template from the same PDF and
+opens it, and the XFA Form stays as it is. The button is also on the editor's page when the XFA form can't be read but
+the PDF has its own fields under it. It's there only for a PDF with fields of its own: a dynamic XFA form draws its own
+pages, so it can't become a PDF template. A PDF without an XFA form becomes a PDF template when you upload it as a new
+template.
+
+## Fields
+
+The fields come from the form. Each field's name is its place in the form, such as `Applicant/FamilyName`, and a
+repeating section (a table with a row for each child, for example) is a list, with the least and most items the form
+allows. Calculated fields, buttons and the form's own signature fields aren't fields, because they hold no answer.
+
+In the template editor you can rename a field, change its type (text, number, checkbox or date) and change the settings
+that the web form and your data use, such as its title, description and number limits. A renamed field still fills
+the same place in the form. You can't add, move or delete fields: the form's PDF draws them.
+
+When you upload a new version of the form in **Settings**, DocSpring matches the fields by their place in the form. A
+field that is still there keeps its name and settings, fields the new version adds are added, and fields it no longer
+has are removed.
+
+### Name the fields with AI
+
+A form's own names are often short or cryptic. AI names the fields when you upload the form with **Automatically detect
+fields** checked, or when you create the XFA Form with API v2 and `detect_fields: true`. To name them later, open
+**Settings** and click **Name fields with AI**. AI reads each page of the form and names each field from its label, such
+as `applicant/family_name`, in the language you choose (`ai_field_naming_language`). It names the repeating sections
+too, and each section keeps its least and most items. A renamed field still fills the same place in the form. While AI
+works, the template editor can skip it and keep the current names.
+
+AI only names an XFA Form's fields: it doesn't add, move or remove them, and it doesn't set up conditional logic,
+because the form has its own rules. It costs the same as
+[AI field setup](/docs/billing/how-credits-work/#ai-field-setup) for a PDF template, for each page with fields, as the
+form shows it with all of its sections. New names change the names your data uses, so name the fields before you send
+submissions.
+
+## Fill an XFA Form
+
+Send the data with the field names as nested objects, a list for each repeating section, and dates as `YYYY-MM-DD`:
+
+```json
+{
+  "data": {
+    "Applicant": {
+      "FamilyName": "Smith",
+      "GivenName": "Jane",
+      "DateOfBirth": "1990-04-12"
+    },
+    "Children": [{ "Name": "Sam" }, { "Name": "Alex" }]
+  }
+}
+```
+
+People can also fill one in with the template's [web form](/docs/forms/web-forms/), on DocSpring or embedded on your
+own site with Web Forms JS.
+
+DocSpring gives the form each answer in the order a person would fill it in, so the form's scripts run as they would in
+Acrobat Reader: answering one question can show, require or lock others. Then DocSpring presses the form's Validate
+button, if it has one, and the form checks the answers by its own rules. The form's scripts see today's date and time
+in your account's time zone.
+
+### When the form refuses the answers
+
+A submission whose answers the form refuses isn't charged, and its `state` is `invalid_data`. Its `error_message` starts
+with "The form didn't accept the answers.", and its `data_errors` list each of the form's messages, pointing at the
+answer it's about:
+
+```json
+{
+  "code": "form_rule",
+  "message": "Enter the applicant's family name.",
+  "pointer": "/data/Applicant/FamilyName"
+}
+```
+
+A message about the whole form points at `/data`. An answer is also refused when the form wouldn't let a person give it:
+its field is hidden, or locked with another value, by the time the answer reaches it. Answer the questions that show or
+unlock that field. It's refused too when the form empties or changes it after it's given, as it does when a later answer
+means the question doesn't apply or a value is too long for its field. A field's own scripts may tidy a typed answer,
+such as writing a family name in capitals or a phone number with its spaces, and the filled form has the tidied value.
+They can't empty it or pick another choice. The web form shows each message at its field, so the person filling it in
+can fix their answers and submit again.
+
+### Test submissions and previews
+
+A test submission runs the form exactly as a live one does, and is free. It returns a copy of the filled pages with
+the TEST watermark, which isn't a working form. The editor's preview shows the same copy, filled with sample data.
+
+## What XFA Forms don't have
+
+The filled PDF is the form itself, as Acrobat Reader saves it, so some options don't apply:
+
+- No e-signatures: an XFA Form can't be sent for signature, and has no signature fields. Many government forms are
+  signed in the agency's own portal or on paper. Check the agency's instructions.
+- No visual form. Use the web form instead.
+- No `password`: the form can't be encrypted.
+- No `editable: false`: the form stays fillable.
+- No `field_overrides`: the form draws its own fields.
+- It can't be [combined with other PDFs](/docs/api-guide/combine-pdfs/).
+
+## Credits
+
+A live submission costs 20 credits for each unit, as a filled PDF form does: one unit for every 10 pages the filled form
+has. See [How credits work](/docs/billing/how-credits-work/).

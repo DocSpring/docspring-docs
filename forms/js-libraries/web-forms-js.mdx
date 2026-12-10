@@ -97,7 +97,7 @@ nothing on the page matches `selector`. It returns nothing: the form loads the t
 | `processTemplateSchema` | `jsonSchema`          | Called before the form is drawn, with the template's JSON schema. Change it in place, or return a new schema. To hide a field, delete it from `properties` and from `required`.                  |
 | `onClearForm`           | None                  | Called when the Clear button is pressed                                                                                                                                                          |
 | `onSubmit`              | `formData` (object)   | Called when someone submits the form and every answer is valid, before the form saves it. `formData` is the data the form will send. Return `false` to stop the submission.                      |
-| `onSave`                | `submission` (object) | Called when the submission is saved                                                                                                                                                              |
+| `onSave`                | `submission` (object) | Called when the submission is saved. For an XFA Form, the form's own rules check the answers after this: see [XFA Forms](#xfa-forms).                                                            |
 | `onProcessed`           | `submission` (object) | Called when the PDF is ready. Only called when "Submission Privacy" is "Public" and `waitForPDF` isn't `false`. A redirect follows one second later, so you have time to finish a short request. |
 | `onSuccess`             | `submission` (object) | Called when the PDF is ready, just before `onProcessed`, with the same submission. It's there for pages written for 2.x: use `onProcessed`.                                                      |
 | `onError`               | `error` (object)      | Called when something goes wrong. See [Errors](#errors).                                                                                                                                         |
@@ -302,10 +302,27 @@ The form adds the submission's details to the URL as query parameters, replacing
 https://example.com/thank-you?submission_id=sub_123&template_name=My%20Template&template_version=latest&template_id=tpl_123
 ```
 
-When "Submission Privacy" is "Private", or `waitForPDF` is `false`, the form redirects as soon as it's saved. When
-it's "Public", the form waits for the PDF, calls `onProcessed`, then redirects one second later. If the PDF can't be
-generated, the form doesn't redirect: it says why above its buttons and calls `onError`. A form that redirects shows no
+When "Submission Privacy" is "Private", or `waitForPDF` is `false`, the form redirects as soon as it's saved (an XFA
+Form's waits for its answers to be checked first: see [XFA Forms](#xfa-forms)). When it's "Public", the form waits for
+the PDF, calls `onProcessed`, then redirects one second later. If the PDF can't be generated, the form doesn't
+redirect: it says why above its buttons and calls `onError`. A form that redirects shows no
 [success screen](#success-screen).
+
+## XFA Forms
+
+An [XFA Form](/docs/xfa-forms/overview/)'s own rules check the answers when its PDF is filled, after the submission is
+saved. The web form waits for that check whatever "Submission Privacy" says, showing "Checking your answers…":
+
+1. `onSave` is called when the submission is saved, before the check.
+2. If the form accepts the answers, the form carries on as for any template: the success screen, `onProcessed` and the
+   redirect.
+3. If the form refuses them, its messages appear at the answers they're about, and `onError` is called with
+   `invalid_data` and the refused submission. The visitor can change their answers and submit again, which makes a new
+   submission.
+
+So for an XFA Form, don't treat `onSave` as success: show your own thank-you message from `onProcessed`, or after the
+redirect. A check can take a few minutes for a large form; after six minutes the form stops waiting, calls `onError`
+with `submission_timeout`, and tells the visitor their answers were sent, so they don't send them twice.
 
 ## Submission object
 
@@ -326,7 +343,7 @@ The `submission` object passed to `onSave` and `onProcessed` contains:
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `failed_request`     | The template couldn't be loaded (for example, "Online Form Privacy" is "Private"), the form couldn't be saved, or a request for the PDF's status failed. `status` is the HTTP status when there was a response, and `errors` DocSpring's messages. |
 | `invalid_data`       | DocSpring rejected the form's data. The form also shows the errors at the fields they're about. `errors` lists DocSpring's messages, and `submission` is the submission.                                                                           |
-| `submission_timeout` | The PDF wasn't processed within 60 seconds                                                                                                                                                                                                         |
+| `submission_timeout` | The PDF wasn't processed within 60 seconds, or an XFA Form's answers weren't checked within six minutes                                                                                                                                            |
 | `invalid_status`     | The PDF couldn't be generated. `submission` is the submission.                                                                                                                                                                                     |
 
 When the form can't be saved, it also shows what went wrong above its buttons. When the PDF fails, the success screen

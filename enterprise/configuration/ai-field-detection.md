@@ -31,7 +31,8 @@ It has two parts, and you can turn on either or both:
 AI field naming also turns on **Suggest sections** in the template editor's
 [Sections](/docs/forms/web-forms/#sections) dialog, which asks the AI provider
 to group a web form's fields into steps. It sends the fields' names, titles,
-types and descriptions and the template's rules, not page images.
+types and descriptions and the template's rules, not page images. It also names
+an [XFA Form](/docs/xfa-forms/overview/)'s fields, with **Name fields with AI**.
 
 ## Turn on AI field detection
 

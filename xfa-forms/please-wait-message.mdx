@@ -1,0 +1,67 @@
+---
+title: 'The "Please wait..." page in a PDF form'
+description: 'Why a PDF form shows "Please wait... If this message is not eventually replaced by the proper contents of the document, your PDF viewer may not be able to display this type of document", and how to open or fill the form'
+sidebar:
+  order: 2
+  label: The "Please wait..." page
+---
+
+import LinkCard from "@components/LinkCard.astro";
+
+Some PDF forms open on a single page with this text, instead of the form:
+
+> Please wait...
+>
+> If this message is not eventually replaced by the proper contents of the document, your PDF viewer may not be able to
+> display this type of document.
+>
+> You can upgrade to the latest version of Adobe Reader for Windows®, Mac, or Linux® by visiting
+> http://www.adobe.com/go/reader_download.
+>
+> For more assistance with Adobe Reader visit http://www.adobe.com/go/acrreader.
+>
+> Windows is either a registered trademark or a trademark of Microsoft Corporation in the United States and/or other
+> countries. Mac is a trademark of Apple Inc., registered in the United States and other countries. Linux is the
+> registered trademark of Linus Torvalds in the U.S. and other countries.
+
+The PDF isn't broken, and waiting won't change the page. The PDF is a dynamic XFA form, and your PDF viewer can't run
+it.
+
+## What an XFA form is
+
+An XFA form is a PDF form made with Adobe LiveCycle Designer or AEM Forms Designer. The form is described in XML inside
+the PDF, with its own scripts, calculations and rules. A dynamic XFA form draws its own pages when it opens: a section
+can grow a row for each child, and an answer can show or hide the questions that follow it.
+
+A viewer has to run the form to draw those pages. Adobe Acrobat and Acrobat Reader do. The viewers built into web
+browsers, macOS Preview and most other PDF apps don't, so they show the one page the PDF itself contains: the "Please
+wait..." page that the form's author left for them.
+
+Many government forms are dynamic XFA forms, such as the IMM and CIT forms from Immigration, Refugees and Citizenship
+Canada (IRCC): IMM 0008, IMM 1295, IMM 5708, IMM 5710 and CIT 0002, among others. Some USCIS forms are static XFA forms,
+whose pages are fixed: they open in other viewers, but only a viewer that runs the XFA form runs its scripts.
+
+## Open the form yourself
+
+To fill in one form by hand, open it in Adobe Acrobat Reader on Windows or macOS:
+
+1. Save the PDF to your computer. Opening it from the link shows it in your browser's own viewer.
+2. Open Acrobat Reader, choose **File** > **Open**, and pick the PDF.
+3. Fill in the form and save it. The agency's instructions say how to send it.
+
+## Fill these forms from code
+
+Most PDF libraries fill a PDF's form fields, which a dynamic XFA form doesn't have, so they find nothing to fill. Tools
+that remove the XFA form so that other viewers can show the PDF leave a form that no longer works.
+
+DocSpring fills XFA forms the way Acrobat Reader does. Upload the PDF to make an XFA Form, then send your data as JSON
+from your app, or let people fill it in with a web form. DocSpring gives the form each answer in the order a person would
+fill it in, so its own scripts run, and then presses the form's Validate button, if it has one, so the form checks the
+answers by its own rules. You get back the filled form itself, which is still a working XFA form that opens in Acrobat
+Reader with your answers in it. When the form refuses the answers, you get its messages instead, and you aren't charged.
+
+<LinkCard
+  title="XFA Forms"
+  href="/docs/xfa-forms/overview/"
+  description="Create an XFA Form, fill it with the API or a web form, and handle the form's messages"
+/>
