@@ -5,6 +5,7 @@ description: Let your team sign in to DocSpring through Okta, Microsoft Entra ID
 
 Your team can sign in to DocSpring through your company's identity provider, with SAML 2.0 or OpenID Connect. Okta,
 Microsoft Entra ID, Google Workspace, OneLogin, JumpCloud, Auth0 and most other providers support one or both.
+Single sign-on is included on every plan, including the free Developer plan.
 
 The account's owner sets it up under **Account settings** > **Single sign-on**. Changes there ask for your password again (or
 a fresh sign-in with Google, GitHub or your identity provider) if you haven't entered it in the last 15 minutes.
