@@ -35,3 +35,14 @@ signed in to AWS as you were for the install:
    ```bash
    convox rack uninstall "$(cat .rack_name)"
    ```
+
+5. Delete what the uninstall keeps:
+   - The database's final snapshot, `<identifier>-final-snapshot`, which is kept so that you can restore your data.
+     Delete it once you no longer need it: AWS charges for its storage.
+   - The rack's CloudWatch log groups, `/convox/<rack name>/docspring` and `/convox/<rack name>/system`.
+
+   ```bash
+   aws rds delete-db-snapshot --db-snapshot-identifier <identifier>-final-snapshot
+   aws logs delete-log-group --log-group-name "/convox/$(cat .rack_name)/docspring"
+   aws logs delete-log-group --log-group-name "/convox/$(cat .rack_name)/system"
+   ```
