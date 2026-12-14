@@ -29,7 +29,21 @@ You can also [get these release notes by email](https://app.docspring.com/email/
 
 ## Changelog
 
-### 3.0.0 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+### 3.0.1 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
+  Released on Dec 14, 2026
+</div>
+
+- The form's styles no longer change the rest of your page. Earlier versions
+  applied [normalize.css](https://necolas.github.io/normalize.css/) to the
+  whole page. The change you're most likely to see is in buttons and inputs
+  outside the form that have no styles of their own: they now use the
+  browser's default font and size, not your page's. Your page's line height
+  and body margin may change too. The form still uses normalize.css inside
+  the form. If your page relied on it, add normalize.css to your page.
+
+### 3.0.0
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
   Released on Dec 14, 2026
