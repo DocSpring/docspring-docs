@@ -57,7 +57,7 @@ Submissions sent to `sync.api.docspring.com` wait for processing and return the 
 
 ## Editable PDFs
 
-By default, DocSpring "flattens" generated PDFs into static text, so the fields cannot be changed. You can instead generate PDFs that keep editable form fields (AcroForm fields). Only Text and Check fields become form fields; other display types are always static.
+By default, DocSpring "flattens" generated PDFs into static text, so the fields cannot be changed. You can instead generate PDFs that keep editable form fields (AcroForm fields). Text and Check fields become form fields. A Signature or Initials field without a signature becomes an empty signature field, which the person who gets the PDF can sign in their PDF reader; one with a signature prints it. Other display types are always static, and so is every field of a PDF with [signature requests](/docs/forms/signature-requests/).
 
 There are two ways to control this:
 

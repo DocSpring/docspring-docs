@@ -30,7 +30,62 @@ inside the Signature Requests iframe.
 
 ## Changelog
 
-### 3.0.2 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+### 3.1.0 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
+  Released on Dec 14, 2026
+</div>
+
+- The signing form opens on a welcome screen that says who sent the document
+  and what the person is asked to do, with the message you sent in their
+  email, if any (Visual Forms JS 3.0.0, which this library shows from this
+  version on). `showWelcomeScreen: false` opens the form on
+  the document, for a page that introduces it itself. A signer who answers
+  questions before their document is made gets the welcome screen before the
+  questions, and the option turns it off there too.
+- A signer creates their signature once, typed or drawn, on a screen after
+  the welcome screen (with their initials when the document asks for them),
+  and then signs each field with one click (Visual Forms JS 3.0.0).
+  `showCreateSignature: false` leaves each field its own draw or type dialog,
+  as earlier versions have.
+- A signed signature shows the signer's name and the date under it, and the
+  signed PDF prints the same line: "Jordan Signer · Nov 20, 2026", in blue with
+  a blue edge down the field's left side (Visual Forms JS 3.0.0). The
+  signature takes the rest of the field. Initials
+  have no line, and neither does a signature field under a quarter of an inch
+  high. Documents signed through an earlier version of this library keep
+  their bare signatures.
+- A flag in a margin left of the document sits beside the field to fill in
+  next (Visual Forms JS 3.0.0). It says "Start", then "Next" at each field,
+  and "Sign" or "Initial" at a signature field, which one click signs. It
+  takes the place of the header's "Next" button. `showNextFlag: false` keeps
+  "Next" in the header, with no margin. A form under 600 pixels wide has no
+  flag.
+- On a phone, the signing form asks for one field at a time in a panel under
+  the document (Visual Forms JS 3.0.0). `guidedMode: false` always shows the
+  whole page, as earlier versions do. When the phone's keyboard opens, the
+  form fits the part of the screen above it: this library tells the form
+  which part of its frame is on the screen.
+- The form ends on a finish screen and a done screen of its own (Visual Forms
+  JS 3.0.0). Signers are no longer asked to agree to the DocSpring Terms of
+  Service: `termsOfServiceURL` now has no default, and links to your own terms
+  when you set it. `agreeToTermsTitle`, `agreeToTermsMessage` and the titles
+  and messages for the states after signing show on the new screens.
+- Removed the `footerHTML` option: a page can no longer add its own HTML to
+  the signing form, and the option is ignored with a warning in the browser
+  console. The form's own screens have the buttons a signer needs:
+  **Decline** (which `declineButtonLabel` can rename, and `onDecline` reports
+  to your page), **Back to the document** and **Finish**. Versions up to
+  3.0.2 keep the footer.
+- Nothing changes for a page until it loads this version. Pages that load
+  3.0.x, or Data Requests JS, keep the signing form they have (Visual Forms
+  JS 2): no welcome or create-your-signature screens, the header's **I
+  Agree** step, bare signatures and `footerHTML`. To move to the new form,
+  load `signature_request.v3.1.0.js`, and take `footerHTML` out of your
+  options if you set it. Links that DocSpring emails and its own signing
+  pages show the new form.
+
+### 3.0.2
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
   Released on Nov 10, 2026

@@ -18,6 +18,67 @@ DocSpring makes the document first: see [HTML templates, Word templates and page
 
 To collect UETA and ESIGN compliant electronic signatures, DocSpring must record an audit trail that includes user authentication. This means that you need to send us some details about how and when your users have been authenticated.
 
+## Send a Template for Signature From DocSpring
+
+You don't need the API to send a document:
+
+1. Open **Send for signature**: the **Send** button in the template editor's header, or **Send for signature** in a template's menu on the Templates page.
+2. Enter a name and email address for each of the template's signers. A template without signers has one person, who fills in and signs every field; add signers in the editor (**Signers**) to send to more.
+3. Fill in **Your fields**, when the template has any: the fields its editor gives to **Sender**, and, with two or more signers, the fields that have no signer. Signers see these values and can't change them.
+4. Optionally choose a signing order, write your own subject and message, add CC addresses and turn on reminders.
+5. Choose **Live** or **Test**. A test request is free, its PDF has a watermark, and DocSpring only emails it to members of your team.
+6. Click **Send** and DocSpring emails each signer. Or click **Create links** to get each signer's signing link to send yourself: the links are shown once.
+
+To send without one of the template's signers, click **No signer for this role** under their name. Their fields move to **Your fields** for you to fill in. A signer with a required signature, initials or date signed field can't be left out, and neither can the last signer.
+
+It sends the template's latest published version, or its draft when it has never been published.
+
+### Sign a document you send
+
+When you are one of the signers, click **I'll sign this myself** under that signer. The request goes out with your name and email address, and once it's sent, **Sign now** opens your signing page. When other signers sign before you, DocSpring emails you when it's your turn, and the submission's **Signature requests** tab has **Sign now** in your row's menu.
+
+You sign on the signing page like every other signer, and your signature costs the same credits as theirs. The first time, you can keep the signature you create: leave **Save this signature to my DocSpring account** ticked. The next document you sign offers it, so you don't draw or type it again, and the audit trail records that you used your saved signature and when you created it. Only you, signed in to DocSpring, are offered it. **Your profile** shows whether you have a saved signature and removes it.
+
+### Access codes
+
+To make sure the right person opens a document, give its signer an access code. Click **Require an access code** under the signer and type a code of 4 to 64 characters, or send `access_code` with the signature request in the API. Tell the signer the code yourself, by phone or in person: it isn't in the email, and DocSpring keeps only a hash of it, so it can't be shown again.
+
+The signing page asks for the code before it shows anything about the document, on our page and in a signing form embedded in your site. After 5 wrong codes the signer's links are locked. To let them try again, resend the email, get a new signing link or edit the signer from the submission's **Signature requests** tab, where you can also change or remove the code. The audit trail records when the code was entered and each wrong try.
+
+### Send to a list of people
+
+To send the same template to many people, each with their own signature request, choose **A list of people** in the Send for signature form. Upload a CSV file or paste its rows: the first line names the columns, and each line after it is one signature request, up to 500 in a list. **Download a CSV file with this template's columns** gives you the headers to fill in. Save the file as UTF-8 ("CSV UTF-8" in Excel). Its columns can be separated by commas, semicolons or tabs.
+
+| Column          | What goes in it                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Name`, `Email` | The signer's name and email address. A template with roles has a pair for each role, such as `Tenant name` and `Tenant email`. Every role needs a signer in a list.                                                |
+| `Access code`   | Optional: [an access code](#access-codes) for that signer (`Tenant access code` with roles).                                                                                                                       |
+| A field's name  | Optional: a value for a field you fill in yourself. A field inside another is `address/city`. A check box takes `yes` or `no`. A field with the same name as a signer column, such as `Email`, is `Email (field)`. |
+
+**Check the list** reads every row and shows what to fix in each, by its line in the file: a missing or mistyped email address, a column the template doesn't have, a value a field doesn't accept. Nothing is sent until every row is ready. The subject, message, CC, signing order, reminders and live or test mode you choose in the form apply to every row. A test list can only go to members of your team, like any test request.
+
+Sending needs enough credits for the whole list and room in your account's daily limit for signature request emails. DocSpring then makes the requests in the background and shows each row's result on the list's page, which you can leave and come back to. **See its signature requests** shows the list's requests together on the Signature requests page.
+
+A document you [uploaded to send once](#send-a-document-once) makes one request: save it as a template to send it to a list.
+
+### Send a document once
+
+To get one document signed, you don't need to keep a template for it. On the **Signature requests** page, click **Send a document** and upload a PDF or a Word document. Its editor opens: place the fields, add the signers, then click **Send**.
+
+A document sent this way isn't in your templates list and doesn't count toward your plan's templates. It makes one live signature request (test requests are unlimited, and a cancelled request can be sent again). Until it's sent, the Signature requests page lists it under **Not sent yet**. To send the same document again, click **Save as template** in its editor: it then counts as one of your plan's templates.
+
+The **Signature requests** page lists every document you've sent, by email or through the API, with each signer and whether they have viewed or signed it. Filter it by status and by live or test, and click a document to open its submission.
+
+On a submission's **Signature requests** tab, each signer who hasn't signed yet has a menu:
+
+- **Resend email** sends them a new signing link, at most once every 10 minutes. It's there when DocSpring emails the submission's signers.
+- **Get a signing link** makes a link for you to send yourself. It's shown once and works for 7 days.
+- **Edit signer** corrects their name or email address. After a change of address, the links sent to the old one stop working, and DocSpring emails a new one to the new address if it emails this submission's signers. The audit trail records the change, and keeps what happened before it under the signer's earlier name and address.
+
+To stop a document from being signed, choose **Cancel signature requests** in the submission's menu. You can give a reason, which the signers DocSpring emailed see in their cancellation email. It can't be undone, and no document is made.
+
+Under the signers, **Activity** lists what has happened: emails sent, views, signatures, declines, bounced emails and the cancellation.
+
 ## How Signature Requests Work
 
 When DocSpring sends the emails (the default):
@@ -193,11 +254,11 @@ DocSpring automatically records a complete audit trail for each signature reques
 - When DocSpring emailed the signing link or a reminder, and when that email bounced or was marked as spam.
 - When you sent the signing link yourself, which you report through the [Create Signature Request Event](/docs/api/#tag/signature-requests/post/signature_requests/{signature_request_id}/events) API. The audit trail shows it as reported by your account.
 - How and when each signer was authenticated, in a **Signer Authentication** section. These are the details you sent, shown as reported by your account. When a signer opens an email link, DocSpring records the time itself, and when the link was one DocSpring emailed, the section says DocSpring sent it to the signer's address.
-- When the document was viewed
+- When the document was viewed. A view is recorded when the signing form opens in a browser, not when the link is fetched, so an email security scanner that follows the link doesn't count as the signer viewing the document
 - When each signature was collected
 - When the document was completed
 
-The certificate also shows the document's **Document SHA-256**, the hash of the document before the certificate and any password were added, and an **Audit trail hash** of the certificate's details and events.
+The certificate also shows the document's **Document SHA-256**, the hash of the document before the certificate, any password and the [seal](/docs/forms/how-signing-works/#how-the-document-and-audit-trail-are-sealed) were added, and an **Audit trail hash** of the certificate's details and events.
 
 Keep the signed PDF, the audit trail and the hash manifest yourself: [Signing evidence and retention](/docs/forms/signing-evidence/) says what's deleted when a signed document expires and what stays. [How DocSpring signing works](/docs/forms/how-signing-works/) describes the evidence and how a document can be verified later.
 
@@ -217,12 +278,16 @@ page and emails use your brand color for their buttons. Set them in the **Logo**
 **Account settings** page. They show when your account is on a paid plan or has bought a credit pack. On the signing page, the
 logo shows when the page is opened from its link, not when you embed the form on your own site.
 
+A signing page opened from its link has a header above the form with your logo and the document's name. Without a
+logo it shows the sender's name: the template's sender name, the user who sent the request from DocSpring, or your
+account's name. A form embedded on your own site has no header, so your page can say whatever it needs around it.
+
 ## Authentication Tokens
 
 Authentication tokens authorize a user to access and sign a specific signature request. Key characteristics:
 
-- Its link opens the signing form for 24 hours (`api` tokens, the default) or 7 days (`email` tokens, for links you send by email). A form that opened in time keeps working for 7 more days, so the person can finish it later. After that, the page says the link has expired and to ask the sender for a new one.
-- Can't be created once the signature request is finished (completed, declined, or expired). The API returns an error, and the same applies to updating the signature request or adding events to it.
+- Its link opens the signing form for 24 hours (`api` tokens, the default) or 7 days (`email` tokens, for links you send by email). A form that opened in time keeps working for 7 more days, so the person can finish it later. After that, the page says the link has expired. For a link DocSpring emailed, the page has a **Send me a new link** button, which emails the signer a new link at the same address. For a link you sent yourself, it says to ask the sender for a new one.
+- Can't be created once the signature request is finished (completed, declined, cancelled, or expired). The API returns an error, and the same applies to updating the signature request or adding events to it.
 - Should be requested immediately before showing the signing form
 - Include an authenticated URL for the hosted signing page
 

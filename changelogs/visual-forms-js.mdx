@@ -29,7 +29,107 @@ You can also [get these release notes by email](https://app.docspring.com/email/
 
 ## Changelog
 
-### 2.26.2 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+### 3.0.0 <span class="ml-2.5 relative -top-0.5"><Badge text="Latest" variant="success" size="small"></Badge></span>
+
+<div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
+  Released on Dec 14, 2026
+</div>
+
+- A signature request opens on a welcome screen that says who sent the
+  document, what it is and what the person is asked to do. It shows the
+  sender's message from the email when there is one. Someone asked to
+  sign agrees to use electronic records and signatures there before they
+  continue. Someone who only fills in fields isn't asked to agree to anything,
+  and the screen says "fill out". Signature Requests JS 3.1.0 can turn the
+  screen off with `showWelcomeScreen: false`. A signer who answers questions
+  before their document is made sees it first: the welcome screen, then the
+  questions, then the document.
+- When a signer agrees, DocSpring records it before the document opens: the
+  sentence they agreed to, the form's version, the time, and their IP address
+  and browser. The audit trail prints it.
+- The sentence links to a disclosure that says what the signer is agreeing
+  to: [DocSpring's](https://docspring.com/esign-disclosure), or your own when
+  the template's
+  [Disclosure URL](/docs/template-editor/settings/#disclosure-url) setting
+  names one. The audit trail records which.
+- A signature request's signer creates their signature once, before the
+  document opens: typed in a style they pick or drawn, with their initials
+  when the document has initials fields. One click then places it in each
+  signature or initials field (Space or Enter from the keyboard), and a field
+  that's signed opens the dialog to change it. A field that only takes the
+  other way of signing (drawn when they typed) still opens its own dialog.
+  DocSpring records when the signer confirms their signature, and the audit
+  trail prints it. Signature Requests JS 3.1.0 can turn the screen off with
+  `showCreateSignature: false`. A visual form that isn't a signature request
+  keeps the dialog at each field.
+- A signature request's signed signature shows the signer's name and the date
+  under it ("Jordan Signer · Nov 20, 2026", in blue with a blue edge down the
+  field's left side), and
+  the signed PDF prints the same line under each signature placed with this
+  version. The signature takes the rest of the field. Initials have no line,
+  and neither does a signature field under a quarter of an inch high. A
+  signature from an earlier version of the form prints bare, as before, and
+  so does one in a visual form that isn't a signature request.
+- The form's header, notices and signature dialog use DocSpring's design
+  system: larger buttons in sentence case with one clear primary action, and
+  readable text in the signature dialog. An account's brand color still
+  colors the primary buttons.
+- On a phone, the form asks for one field at a time in a panel under the
+  document, with a full-size input, a button to sign and Back and Next. The
+  document above is large enough to read and scrolls to each field, where the
+  answer shows as it's typed. "Whole document" shows the whole page as before,
+  and "Guide me" goes back. A signature request opens this way. A visual form
+  in your page covers the screen while it's guided: it opens this way when it
+  starts at the top of the page, and otherwise has **Guide me** in its header.
+  `guidedMode: true` always opens it guided, and `guidedMode: false` turns it
+  off (Signature Requests JS 3.1.0 for a signature request). DocSpring's
+  hosted forms open this way on a phone.
+- A signature request shows a flag in a margin left of the document, beside
+  the field to fill in next. It says "Start", then "Next" at each field, and
+  "Sign" or "Initial" at a signature field, which one click signs. It takes
+  the place of the header's "Next" button. The new `showNextFlag` option
+  turns it on for a visual form (`true`) or off for a signature request
+  (`false`, Signature Requests JS 3.1.0). A form under 600 pixels wide has no
+  flag.
+- When a phone's keyboard opens, the one-field-at-a-time view fits the part
+  of the screen above it, so the input and the field on the document both
+  stay in view. In an embedded signing form this needs Signature Requests JS
+  3.1.0.
+- Removed the `footerHTML` option: a page can no longer add its own HTML to
+  the form, and the option is ignored with a warning in the browser console.
+  The form's own screens have the buttons a person needs. Versions up to
+  2.26.2 keep the footer.
+- A screen that covers the form (welcome, finish, done) opens at the top of
+  the form, for someone who is far down a long document.
+- Every form ends on two screens, in place of the header's **I Agree** step
+  and its messages: a signature request, and a visual form that isn't one. The
+  finish screen lists the optional fields the person skipped and has the
+  **Finish** button. It says the document is legally binding to someone who
+  signed, and "Ready to send your answers?" to someone who only filled in
+  fields. The done screen says they've signed or that their answers were sent,
+  and has the **Download PDF** button. A signature request's done screen also
+  says what happens next and where the person's copy comes from, and a page
+  that turned the welcome screen off gets the consent to electronic records
+  and signatures on the finish screen.
+- Nobody is asked to agree to the DocSpring Terms of Service any more, and
+  `termsOfServiceLabel` now defaults to "Terms of Service". Your own
+  `termsOfServiceURL`, `agreeToTermsTitle` and `agreeToTermsMessage` still
+  show on the finish screen, next to "I agree to be legally bound by this
+  document", and so do your titles and messages for the done screen's states
+  (`completedTitle` and the rest). With your own `agreeToTermsMessage`, the
+  button still says **I Agree**.
+- A visual form with `showHeader: false` has no finish or done screen: your
+  page submits it with `DocSpring.submitForm()` and shows its own messages, as
+  before.
+- When DocSpring refuses what was submitted, the finish screen names the
+  fields and has **Back to the document**. After correcting them the person
+  clicks **Continue** and **Finish** again.
+- DocSpring refuses a signature from this version of the form when the signer's
+  consent isn't on record.
+- A test signature request says on every screen that its signatures aren't
+  real or legally binding.
+
+### 2.26.2
 
 <div class="mt-2.5 text-sm text-gray-500 dark:text-gray-400">
   Released on Dec 3, 2026

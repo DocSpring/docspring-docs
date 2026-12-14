@@ -22,18 +22,28 @@ DocSpring records each event of a signing, with its time and, when a signer's br
 
 - the signing link was sent, by DocSpring or by you
 - the signer viewed the document
-- the signer accepted the terms
+- the signer agreed to use electronic records and signatures, with the sentence they agreed to, the [disclosure](#the-disclosure) it linked to and the version of the signing form that showed it. The form asks before it shows the document, and only someone asked to sign
 - the signer signed, or declined
 - every signer finished
 - an email about the signing bounced or was marked as spam
 
 Once it's written, an event can't be changed or removed by mistake: the database refuses any update or delete of these records, except when the signing's data is deleted under your [retention settings](/docs/forms/signing-evidence/).
 
+## The disclosure
+
+On the signing form, "I agree to use electronic records and signatures" links to a disclosure: a page that tells the signer what they're agreeing to, how to sign on paper instead, how to get a paper copy and how to withdraw their consent. In the US, the ESIGN Act requires one when a consumer agrees to receive, in electronic form, information that a law says they must be given in writing.
+
+By default the link opens [DocSpring's disclosure](https://docspring.com/esign-disclosure), which sends signers to you for paper copies and questions. To link to your own, set the **Disclosure URL** in the template's [settings](/docs/template-editor/settings/#disclosure-url), or in your account's template settings for new templates. The audit trail records the page each signer was shown.
+
 ## How the document and audit trail are sealed
 
 When the last signer finishes, DocSpring produces the signed PDF and its audit trail, which is a certificate of who signed, when and how. It's added to the end of the PDF when the template's `merge_audit_trail_pdf` is on.
 
-The certificate shows two hashes: the **Document SHA-256**, of the document before the certificate and any password were added, and the **Audit trail hash**, of the certificate's details and events. The hash manifest holds the same hashes, and each event and signature image with a random salt and its own hash, so one can be shown to match without revealing the others.
+A live signed PDF then gets a seal from DocSpring, Inc. The seal is a digital signature on the whole file. Adobe Acrobat shows the PDF as signed by DocSpring, Inc. and says the signature is valid. If anyone changes the PDF after it was signed, Acrobat says so. The seal has a trusted timestamp and the details Acrobat needs to check DocSpring's certificate, so it can still be checked after the certificate expires. A separate audit trail file gets a seal too.
+
+PDFs from test signature requests aren't sealed, and neither is a signed PDF that keeps editable form fields.
+
+The certificate shows two hashes: the **Document SHA-256**, of the document before the certificate, any password and the seal were added, and the **Audit trail hash**, of the certificate's details and events. The hash manifest holds the same hashes, and each event and signature image with a random salt and its own hash, so one can be shown to match without revealing the others.
 
 ## The signing record
 

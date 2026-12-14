@@ -77,9 +77,15 @@ The date when this submission was created.
 
 The date and time when this submission was created.
 
+### `@@completed_at`
+
+The date when the last signer completed their [signature request](/docs/forms/signature-requests/), whatever order
+they signed in: the date a contract was fully signed. Use it for an "entered into on" date. It's empty in a PDF made
+while someone is still to sign, and a submission without signers has the date it was created, like `@@date`.
+
 ### How the date fields print
 
-Each of these fields prints in its own **Format** when it has one. Without one, `@@date` prints in the template's
+Each of these fields prints in its own **Format** when it has one. Without one, `@@date` and `@@completed_at` print in the template's
 default date format, and `@@datetime` and the signature request dates below print the date and the time: the
 template's default date and time format if you have changed it, or otherwise its date format followed by the hour and
 minute, such as `11/16/2026 09:25`.

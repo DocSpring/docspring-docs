@@ -27,7 +27,10 @@ For example, if you set `pdf_filename` to `custom_pdf_file123`, the submission's
 
 <Aside type="note">
   By default, the filename is `<submission_id>.pdf`, and the path of the download
-  URL ends with `/submissions/<submission_id>.pdf`.
+  URL ends with `/submissions/<submission_id>.pdf`. A signed PDF with a
+  [seal](/docs/forms/how-signing-works/#how-the-document-and-audit-trail-are-sealed)
+  is stored in a folder of its own, so its path has
+  `/submissions/<submission_id>/renders/<key>/` before the filename.
 </Aside>
 
 <Aside type="tip">

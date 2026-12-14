@@ -143,11 +143,20 @@ set them on your account's **Template defaults** page.
 
 _On the Forms tab. On by default._ Visual forms and signature requests have a **Next** button
 that takes the user through each field in turn. With this setting on, a **Continue** button appears next to it as soon
-as every required field is filled in, so users can skip the optional fields, and **I Agree** lists the ones they
-skipped. Turn it off to show **Continue** in place of **Next** only once every field has a value or has been visited.
+as every required field is filled in, so users can skip the optional fields, and the last step before saving lists the ones
+they skipped. Turn it off to show **Continue** in place of **Next** only once every field has a value or has been visited.
 In the API it's the template's `continue_before_optional_fields`. The `allowSkippingOptionalFields` option of
 [Visual Forms JS](/docs/forms/js-libraries/visual-forms-js/) and
 [Signature Requests JS](/docs/forms/js-libraries/signature-requests-js/) overrides this setting either way.
+
+## Disclosure URL
+
+_On the Forms tab._ Before someone signs a signature request, the signing form asks them to agree to use electronic records and
+signatures, and links those words to a disclosure: a page that says what they're agreeing to, how to get a paper copy
+and how to withdraw their consent. Leave this setting empty to link to
+[DocSpring's disclosure](https://docspring.com/esign-disclosure), or enter the address of your own. The audit trail
+records the page each signer was shown. In the API it's the template's `signature_request_disclosure_url`. See
+[how signing works](/docs/forms/how-signing-works/#the-disclosure).
 
 ## Submission Privacy
 

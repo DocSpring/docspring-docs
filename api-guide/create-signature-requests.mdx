@@ -71,6 +71,7 @@ The request body must be a JSON object with the following properties:
     - A name that the template doesn't have saves the submission as `invalid_data`, and the request returns a 422 with its `submission_id`. Set `ignore_unknown_fields` to leave those names out instead, which lets you send one field list with several templates.
   - `metadata` _(object, optional)_: Any additional data that you want to associate with this signature request.
   - `send_email` _(boolean, optional)_: Whether DocSpring emails this person. Default: the submission's `send_email`. Set it to `false` for someone who signs in your app, or whose link you send yourself.
+  - `access_code` _(string, optional)_: A code of 4 to 64 characters that the signing page asks this person for before it shows anything. You give it to them yourself. See [Access codes](/docs/forms/signature-requests/#access-codes).
   - `signing_step` _(integer, optional)_: With `signing_order: sequential`, when this person signs: everyone in step 1 first, then step 2, and so on. People in the same step sign in any order. Either every signature request has a `signing_step` or none does. Without them, each person is a step of their own, in the order of `signature_requests`.
   - `auth_type` _(string, required unless DocSpring emails this person)_: One of: `password`, `oauth`, `email_link`, `phone_number`, `ldap`, `saml`
     - When DocSpring emails the person, it's `email_link` (the default).
@@ -112,6 +113,7 @@ Unless you set `send_email` to `false`, DocSpring sends these emails for the sub
 | Completed     | `notification_emails`                                             | Once the PDF has been generated                                                                                     |
 | Signed        | `notification_emails`, with `notify_when_signed`                  | Each time someone signs                                                                                             |
 | Declined      | `notification_emails`, and the people who had already signed      | When someone declines                                                                                               |
+| Cancelled     | Everyone DocSpring emailed a signing link                         | When you cancel the signature requests                                                                              |
 | Email problem | `notification_emails`                                             | When the email with someone's signing link bounces or is marked as spam, or DocSpring couldn't send their first one |
 
 People with `send_email: false`, and the signers of a form library template, get none of these emails: send them
@@ -222,6 +224,23 @@ no email problem emails or `email_bounced` events.
 
 DocSpring emails John straight away, and Jane once John has signed. Each of them gets a reminder after 3 days and
 another after 6 if they haven't signed, and both of them and `records@example.com` get the signed PDF.
+
+## After the Request Is Sent
+
+API v2 has three requests for a submission that's waiting for signatures:
+
+- **Email a signer their link again.** `POST /api/v2/signature_requests/{signature_request_id}/send` emails the person
+  a new link, when they lost the email, their link expired or wrong access codes locked them out. It works for
+  people DocSpring emails, when it's their turn to sign, once every 10 minutes for each person (a 429 with
+  `Retry-After` before that).
+- **Change a signer.** `PUT /api/v2/signature_requests/{signature_request_id}` changes a person's `name`, `email`,
+  `access_code` (`null` removes it) or `metadata` until they've signed. After a change of address, the links sent to
+  the old one stop working, and DocSpring emails a new one to the new address if it emails this person.
+- **Cancel.** `POST /api/v2/submissions/{submission_id}/cancel` stops the document from being signed. The
+  submission's `state` becomes `cancelled`, its signing links say the request was cancelled, and DocSpring tells the
+  people it emailed, with your `reason` (optional, up to 1,000 characters) in the email. Nothing is deleted, no PDF
+  is made, and it can't be undone. A [`submission.cancelled` webhook](/docs/webhooks/events/#submissions) is sent to
+  webhooks that subscribe to it.
 
 ## Authentication Details
 

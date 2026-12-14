@@ -18,6 +18,26 @@ clients are listed in each client's own changelog.
 
 ## Changelog
 
+### Cancelled submissions, and when a signature request is viewed
+
+- A submission has a new `state`, `cancelled`: its signature requests were cancelled before everyone signed
+  (`POST /api/v2/submissions/{submission_id}/cancel`, or **Cancel signature requests** in the app). No PDF is made.
+  It has `cancelled_at` and `cancellation_reason`, and a new `submission.cancelled` webhook event, which a webhook
+  gets only when it subscribes to it. API v1 returns the state too. If your code lists every state, add this one.
+- Expiring a submission that's waiting for signatures cancels its signature requests as well.
+- A signature request is `viewed` when its signing form opens in a browser, not when its link is fetched. An email
+  security scanner that follows the link no longer sets `viewed_at` or sends the `viewed` webhook event.
+- `POST /api/v2/signature_requests/{signature_request_id}/send` emails a signer their link again,
+  `PUT /api/v2/signature_requests/{signature_request_id}` takes `name`, `email` and `access_code`, and a signature
+  request has `access_code_required`. See [After the request is
+  sent](/docs/api-guide/create-signature-requests/#after-the-request-is-sent).
+
+### A template's disclosure URL
+
+- Templates have `signature_request_disclosure_url`: your own electronic records and signatures disclosure, which
+  the signing form's consent links to in place of [DocSpring's](https://docspring.com/esign-disclosure). See
+  [how signing works](/docs/forms/how-signing-works/#the-disclosure).
+
 ### PDF tools, and HTML and Markdown to PDF
 
 - API v2 has jobs: each [PDF tool](/docs/api-guide/pdf-tools/) has an endpoint, `POST /api/v2/jobs/<tool>`, that

@@ -145,6 +145,6 @@ _Strings_, _Emails_, and _URLs_ use the `Code 128` symbology, which supports any
 
 ## Editable Fields
 
-Text and Check fields have an **Editable** option in the field settings. When a field is editable, DocSpring includes an editable form field in the generated PDF instead of flattening it to static text. This lets you make some fields fillable while keeping the rest static.
+Text and Check fields have an **Editable** option in the field settings, and so do Signature and Initials fields. When a field is editable, DocSpring includes an editable form field in the generated PDF instead of flattening it to static text. An editable Signature or Initials field that the data has no signature for becomes an empty signature field, to sign in a PDF reader. This lets you make some fields fillable while keeping the rest static.
 
 See [Editable PDFs](/docs/api-guide/generate-pdfs/generate-pdfs-via-api/#editable-pdfs) for how the per-field option interacts with the submission `editable` option.
