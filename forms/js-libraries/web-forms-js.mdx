@@ -324,6 +324,10 @@ So for an XFA Form, don't treat `onSave` as success: show your own thank-you mes
 redirect. A check can take a few minutes for a large form; after six minutes the form stops waiting, calls `onError`
 with `submission_timeout`, and tells the visitor their answers were sent, so they don't send them twice.
 
+A dynamic XFA Form's PDF opens only in Adobe Acrobat Reader: browsers and other PDF viewers show its
+["Please wait..." page](/docs/xfa-forms/please-wait-message/). So under its **Download PDF** button, the success screen
+tells the visitor to save the PDF and open it in Acrobat Reader.
+
 ## Submission object
 
 The `submission` object passed to `onSave` and `onProcessed` contains:
@@ -458,6 +462,7 @@ For anything the custom properties don't cover, style the form's classes, inside
 | `.dsp-success`                                   | The success screen. Its `data-state` is `none` (no PDF), `generating`, `ready` or `failed`.                                |
 | `.dsp-success-title`, `.dsp-success-message`     | The success screen's title and message. A longer message also has `.dsp-success-message-card`.                             |
 | `.dsp-button-download`, `.dsp-button-fill-again` | The **Download PDF** and **Fill out again** buttons                                                                        |
+| `.dsp-success-note`                              | A dynamic XFA Form's note to open the PDF in Adobe Acrobat Reader, under the buttons                                       |
 | `.dsp-image-add`, `.dsp-image-card`              | An image field's **Add an image** button, and the image once it's added                                                    |
 | `.dsp-dialog`, `.dsp-image-dialog`               | The dialog that adds an image                                                                                              |
 
