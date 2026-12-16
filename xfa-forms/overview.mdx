@@ -59,6 +59,13 @@ template.
 The fields come from the form. Each field's name is its place in the form, such as `Applicant/FamilyName`, and a
 repeating section (a table with a row for each child, for example) is a list, with the least and most items the form
 allows. Calculated fields, buttons and the form's own signature fields aren't fields, because they hold no answer.
+Nor are fields nobody filling in the form could answer: one the form never shows, or never lets anyone change, holds
+only what its scripts work out (a date's year, month and day boxes for a barcode, a box the form's own Validate
+button ticks, or a section for the office's use).
+
+A field the form always requires is required, so your data must have an answer for it. Many forms require other fields
+only after an earlier answer (the spouse's name once you say you're married, for example). Those aren't required in the
+template, and the form refuses a fill that leaves one blank, with a message that names the field.
 
 In the template editor you can rename a field, change its type (text, number, checkbox or date) and change the settings
 that the web form and your data use, such as its title, description and number limits. A renamed field still fills
@@ -66,7 +73,8 @@ the same place in the form. You can't add, move or delete fields: the form's PDF
 
 When you upload a new version of the form in **Settings**, DocSpring matches the fields by their place in the form. A
 field that is still there keeps its name and settings, fields the new version adds are added, and fields it no longer
-has are removed.
+has are removed. So are fields nobody can answer, which an older template may still have. A field the
+form always requires becomes required, whatever it was set to, because the form refuses a fill without it.
 
 ### Name the fields with AI
 
